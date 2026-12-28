@@ -20,20 +20,31 @@ A cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric,
 - Loom: 1.20-SNAPSHOT
 - Gradle: 9.9.4
 
-## Current gameplay prototype
+## Playable fishing prototype
 
 The mod registers five original fish profiles and a server-authoritative fishing loop.
 
-Commands:
-- `/castaway` — show the command help.
-- `/castaway fish cast` — cast a line and wait for a bite.
-- `/castaway fish status` — inspect the current fishing state.
-- `/castaway fish reel` — advance the reeling simulation.
-- `/castaway fish slack` — reduce line tension.
-- `/castaway fish cancel` — end the current attempt.
-- `/castaway fish sell` — sell fish caught by this prototype for emeralds.
+### Controls
 
-A successful catch is placed in the player's inventory as a named vanilla cod item. This is temporary placeholder presentation only; no custom rod, fish model, texture, or custom item model has been added.
+1. Hold a vanilla fishing rod and right-click to cast.
+2. Wait for the bite message.
+3. Hold **R** to reel in.
+4. Hold **F** to ease the line when tension rises.
+5. The server simulates fish resistance, line tension and stamina and awards the catch when the fish is exhausted.
+
+The HUD action bar displays bite countdown, line tension and fish stamina. Each player has a separate server-owned session, so players can fish at the same time on a multiplayer server.
+
+The vanilla fishing rod is used as a temporary visual stand-in. Caught fish are named vanilla cod items and can be sold with `/castaway fish sell`. No custom model, texture or custom item model has been added yet.
+
+### Commands
+
+- `/castaway` — show help.
+- `/castaway fish cast` — start a fishing session without using the rod.
+- `/castaway fish status` — inspect the session.
+- `/castaway fish reel` — advance the command-based fallback simulation.
+- `/castaway fish slack` — ease the line via command.
+- `/castaway fish cancel` — end the current attempt.
+- `/castaway fish sell` — sell caught fish for emeralds.
 
 ## Build
 
@@ -43,15 +54,15 @@ Requires JDK 25 and Gradle 9.9.4:
 gradle clean test build
 ```
 
-The GitHub Actions workflow builds and tests on every push to `main`, then uploads the remapped JAR as a workflow artifact.
+GitHub Actions builds and tests on every push to `main`, then uploads the remapped JAR as a workflow artifact.
 
 ## Roadmap
 
-1. Replace the command-driven prototype with the custom fishing input and HUD after visual approval.
-2. Add multiplayer-safe bait, rods, reel upgrades and fish habitat rules.
-3. Add a persistent player wallet, fish journal and quest board.
-4. Add traders, boat handling, island routes and cooperative challenges.
-5. Build the curated adventure map and exportable world ZIP.
+1. Add proper fish items, weight variants, habitats, bait and rod upgrades.
+2. Add a persistent player wallet, fish journal and quest board.
+3. Add traders, boat handling, island routes and cooperative challenges.
+4. Build the curated adventure map and exportable world ZIP.
+5. Replace placeholder visuals only after the owner approves the model and texture previews.
 
 ## Assets and rights
 

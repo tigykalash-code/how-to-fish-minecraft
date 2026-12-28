@@ -16,7 +16,9 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class FishingService {
     private static final Map<UUID, FishingSession> ACTIVE_SESSIONS = new ConcurrentHashMap<>();
+    private static final Map<UUID, FishingControls> CONTROLS = new ConcurrentHashMap<>();
     private static final int REEL_SIMULATION_TICKS = 8;
+    private static final FishingControls NO_INPUT = new FishingControls(false, false);
 
     private FishingService() {
     }
@@ -33,38 +35,67 @@ public final class FishingService {
         }
 
         FishProfile fish = profiles.get(ThreadLocalRandom.current().nextInt(profiles.size()));
-        int biteDelay = ThreadLocalRandom.current().nextInt(80, 161);
+        int biteDelay = ThreadLocalRandom.current().nextInt(100, 181);
         ACTIVE_SESSIONS.put(player.getUUID(), new FishingSession(fish, biteDelay));
+        CONTROLS.put(player.getUUID(), NO_INPUT);
 
-        return "Ты забросил снасть. Жди поклёвки — примерно "
-                + Math.max(1, biteDelay / 20) + "–" + Math.max(1, (biteDelay + 19) / 20)
-                + " секунд.";
+        return "Заброс! Следи за водой и жди поклёвки.";
+    }
+
+    /**
+     * Called when a player uses the vanilla fishing rod. The vanilla hook is
+     * intentionally suppressed while this project prototype owns the fishing loop.
+     */
+    public static String useRod(ServerPlayer player) {
+        FishingSession session = ACTIVE_SESSIONS.get(player.getUUID());
+        if (session == null) {
+            return cast(player);
+        }
+
+        return switch (session.state()) {
+            case WAITING_FOR_BITE -> "Снасть в воде. Жди поклёвки.";
+            case HOOKED -> "Поклёвка! Удерживай R, чтобы подтягивать леску, или F, чтобы ослаблять.";
+            case REELING -> "Рыба на крючке! R — подтягивать, F — ослаблять леску.";
+            case LANDED -> "Улов готов.";
+            case ESCAPED -> "Рыба ушла. Забрось удочку ещё раз.";
+        };
+    }
+
+    /**
+     * Receives client input. The server verifies that the player is still
+     * holding a fishing rod before accepting reeling controls.
+     */
+    public static void updateControls(ServerPlayer player, boolean reeling, boolean slack) {
+        UUID playerId = player.getUUID();
+        if (!ACTIVE_SESSIONS.containsKey(playerId)) {
+            return;
+        }
+
+        boolean holdingRod = player.getMainHandItem().is(Items.FISHING_ROD)
+                || player.getOffhandItem().is(Items.FISHING_ROD);
+
+        if (!holdingRod) {
+            CONTROLS.put(playerId, NO_INPUT);
+            return;
+        }
+
+        // Slack has priority if both keys are pressed.
+        CONTROLS.put(playerId, new FishingControls(reeling && !slack, slack));
     }
 
     public static String status(ServerPlayer player) {
         FishingSession session = ACTIVE_SESSIONS.get(player.getUUID());
         if (session == null) {
-            return "Сейчас ты не рыбачишь. Начни командой /castaway fish cast.";
+            return "Сейчас ты не рыбачишь. Возьми удочку и нажми ПКМ.";
         }
 
-        return switch (session.state()) {
-            case WAITING_FOR_BITE -> "Ожидание поклёвки: осталось около "
-                    + Math.max(0, (session.biteTicksRemaining() + 19) / 20) + " сек.";
-            case HOOKED -> "Поклёвка! Начинай вываживание: /castaway fish reel.";
-            case REELING -> String.format(
-                    java.util.Locale.ROOT,
-                    "Рыба на крючке. Натяжение лески: %.0f%%. Выносливость рыбы: %.0f%%.",
-                    session.lineTension(), session.fishStamina()
-            );
-            case LANDED -> "Улов уже готов.";
-            case ESCAPED -> "Рыба ушла.";
-        };
+        return describe(session);
     }
 
     public static String reel(ServerPlayer player) {
         FishingSession session = ACTIVE_SESSIONS.get(player.getUUID());
         if (session == null) {
-            return "Сначала забрось снасть: /castaway fish cast.";
+            return "Сначала забрось удочку.";
         }
         if (session.state() == FishingSession.State.WAITING_FOR_BITE) {
             return "Пока нет поклёвки. Подожди немного.";
@@ -102,7 +133,9 @@ public final class FishingService {
     }
 
     public static String cancel(ServerPlayer player) {
-        FishingSession removed = ACTIVE_SESSIONS.remove(player.getUUID());
+        UUID playerId = player.getUUID();
+        FishingSession removed = ACTIVE_SESSIONS.remove(playerId);
+        CONTROLS.remove(playerId);
         return removed == null ? "Активной рыбалки нет." : "Ты завершил рыбалку.";
     }
 
@@ -136,21 +169,85 @@ public final class FishingService {
             return "В инвентаре нет улова из Castaway Fishing.";
         }
 
-        player.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, emeraldReward), Prediction.SERVER_ONLY);
+        player.getInventory().placeItemBackInInventory(
+                new ItemStack(Items.EMERALD, emeraldReward),
+                Prediction.SERVER_ONLY
+        );
         return "Продано рыб: " + fishCount + ". Получено изумрудов: " + emeraldReward + ".";
     }
 
     public static void tick(MinecraftServer server) {
-        ACTIVE_SESSIONS.forEach((playerId, session) -> {
-            if (session.state() != FishingSession.State.WAITING_FOR_BITE) {
-                return;
+        for (Map.Entry<UUID, FishingSession> entry : ACTIVE_SESSIONS.entrySet()) {
+            UUID playerId = entry.getKey();
+            FishingSession session = entry.getValue();
+            ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+
+            if (player == null) {
+                ACTIVE_SESSIONS.remove(playerId);
+                CONTROLS.remove(playerId);
+                continue;
             }
 
-            ServerPlayer player = server.getPlayerList().getPlayer(playerId);
-            if (player != null && session.tickWaitingForBite()) {
-                player.sendSystemMessage(Component.literal("Поклёвка! Используй /castaway fish reel."));
+            if (session.state() == FishingSession.State.WAITING_FOR_BITE) {
+                if (session.tickWaitingForBite()) {
+                    player.sendSystemMessage(Component.literal(
+                            "Поклёвка! Удерживай R для вываживания. F ослабляет леску."
+                    ));
+                }
+                if (server.getTickCount() % 10 == 0) {
+                    player.displayClientMessage(Component.literal(describe(session)), true);
+                }
+                continue;
             }
-        });
+
+            FishingControls controls = CONTROLS.getOrDefault(playerId, NO_INPUT);
+
+            if (session.state() == FishingSession.State.HOOKED && controls.reeling()) {
+                session.beginReeling();
+            }
+
+            if (session.state() == FishingSession.State.REELING) {
+                if (controls.slack()) {
+                    session.easeLine(0.9);
+                } else if (controls.reeling()) {
+                    double resistance = fishResistance(server.getTickCount(), playerId);
+                    session.applyReelInput(0.72, resistance);
+                }
+
+                if (session.state() == FishingSession.State.LANDED
+                        || session.state() == FishingSession.State.ESCAPED) {
+                    String result = finishOrDescribe(player, session);
+                    player.sendSystemMessage(Component.literal(result));
+                    CONTROLS.remove(playerId);
+                    continue;
+                }
+            }
+
+            if (server.getTickCount() % 5 == 0) {
+                player.displayClientMessage(Component.literal(describe(session)), true);
+            }
+        }
+    }
+
+    private static double fishResistance(int serverTick, UUID playerId) {
+        // A smooth resistance pulse gives the fish short surges and calmer moments.
+        double phase = (serverTick + (playerId.hashCode() & 0x7fffffff) % 97) / 11.0;
+        return 0.48 + Math.sin(phase) * 0.34;
+    }
+
+    private static String describe(FishingSession session) {
+        return switch (session.state()) {
+            case WAITING_FOR_BITE -> "Ожидание поклёвки: около "
+                    + Math.max(0, (session.biteTicksRemaining() + 19) / 20) + " сек.";
+            case HOOKED -> "Поклёвка! Удерживай R для вываживания.";
+            case REELING -> String.format(
+                    java.util.Locale.ROOT,
+                    "Вываживание — леска: %.0f%% | рыба: %.0f%% | R тянуть / F ослабить",
+                    session.lineTension(), session.fishStamina()
+            );
+            case LANDED -> "Рыба почти у берега!";
+            case ESCAPED -> "Рыба ушла.";
+        };
     }
 
     private static String finishOrDescribe(ServerPlayer player, FishingSession session) {
@@ -166,15 +263,14 @@ public final class FishingService {
             }
             case ESCAPED -> {
                 ACTIVE_SESSIONS.remove(player.getUUID());
-                return "Рыба сорвалась! Попробуй чередовать вываживание и ослабление лески.";
+                return "Рыба сорвалась! Попробуй чередовать подтягивание и ослабление лески.";
             }
             default -> {
-                return String.format(
-                        java.util.Locale.ROOT,
-                        "Вываживание продолжается. Натяжение: %.0f%%, выносливость: %.0f%%. Команды: reel / slack.",
-                        session.lineTension(), session.fishStamina()
-                );
+                return describe(session);
             }
         }
+    }
+
+    private record FishingControls(boolean reeling, boolean slack) {
     }
 }
