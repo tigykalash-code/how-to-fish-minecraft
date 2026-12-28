@@ -4,6 +4,7 @@ import java.util.Objects;
 
 public record FishProfile(
         String id,
+        String displayName,
         String translationKey,
         FishRarity rarity,
         double minWeightKg,
@@ -13,11 +14,15 @@ public record FishProfile(
 ) {
     public FishProfile {
         Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(displayName, "displayName");
         Objects.requireNonNull(translationKey, "translationKey");
         Objects.requireNonNull(rarity, "rarity");
 
         if (!id.matches("[a-z0-9_]+")) {
             throw new IllegalArgumentException("Fish id must contain only lowercase letters, digits, and underscores.");
+        }
+        if (displayName.isBlank() || translationKey.isBlank()) {
+            throw new IllegalArgumentException("Fish name and translation key cannot be blank.");
         }
         if (!Double.isFinite(minWeightKg) || !Double.isFinite(maxWeightKg)
                 || minWeightKg <= 0.0 || maxWeightKg < minWeightKg) {

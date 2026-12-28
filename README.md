@@ -1,59 +1,58 @@
 # Castaway Fishing — Minecraft Fabric 26.3
 
-Мод-переосмысление **How to Fish** для Minecraft Java 26.3 + Fabric.
+A cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric, inspired by the broad gameplay loop of *How to Fish*.
 
-> Сейчас репозиторий содержит стартовую техническую основу и прототип логики рыбалки. Игровые предметы, сущности, интерфейсы, острова и карта будут добавляться поэтапно.
+## Project principles
 
-## Принципы проекта
+- Keep the fishing, collection, trading, co-op and exploration loop central.
+- Use original project code and newly created assets; no extracted original-game files.
+- The logical server owns catch rolls, bite timers, line tension, rewards and player progress.
+- Support singleplayer, LAN and dedicated multiplayer servers.
+- Deliver a hybrid world: a separate adventure-map archive plus a future in-mod world-start option.
+- **Visual approval rule:** every custom model and texture is presented as a preview first. Nothing visual is added to the mod until the project owner approves it.
 
-- Максимально приблизить темп, кооператив и ощущение рыбалки к оригинальной игре, адаптировав управление и физику под Minecraft.
-- Сервер является авторитетным: результаты клёва, вываживания, улова, продажи и прогрессии рассчитываются на сервере.
-- Поддерживать одиночную игру и мультиплеер 1–4+ игроков.
-- Гибридная карта: отдельный архив мира приключения и возможность создать приключенческий мир средствами мода.
-- Все модели, текстуры, звуки и оформление создаются отдельно для проекта. Никакие 3D-модели или текстуры пока не добавлены: сначала каждую модель показываем владельцу проекта и получаем одобрение.
+## Current technical setup
 
-## Текущий технический статус
-
-- Minecraft: Java 26.3
-- Loader: Fabric 0.20.1
+- Minecraft Java: 26.3
+- Fabric Loader: 0.20.1
 - Fabric API: 0.170.0+26.3
 - Java: 25
 - Loom: 1.20-SNAPSHOT
 - Gradle: 9.9.4
-- CI: GitHub Actions собирает JAR и публикует его как workflow artifact.
 
-## Первый вертикальный срез
+## Current gameplay prototype
 
-В коде уже заложены:
-- типизированный профиль рыбы (вес, редкость, стоимость, сила сопротивления);
-- реестр профилей рыб;
-- сервер-независимая машина состояний рыбалки: ожидание клёва → поклёвка → вываживание → улов или сход;
-- unit-тесты переходов и поведения натяжения лески.
+The mod registers five original fish profiles and a server-authoritative fishing loop.
 
-Это пока логическое ядро, а не готовая игровая механика: следующий этап — подключить серверную игровую логику и синхронизацию с клиентами Minecraft.
+Commands:
+- `/castaway` — show the command help.
+- `/castaway fish cast` — cast a line and wait for a bite.
+- `/castaway fish status` — inspect the current fishing state.
+- `/castaway fish reel` — advance the reeling simulation.
+- `/castaway fish slack` — reduce line tension.
+- `/castaway fish cancel` — end the current attempt.
+- `/castaway fish sell` — sell fish caught by this prototype for emeralds.
 
-## План
+A successful catch is placed in the player's inventory as a named vanilla cod item. This is temporary placeholder presentation only; no custom rod, fish model, texture, or custom item model has been added.
 
-1. **Fishing core** — подключить настоящее забрасывание, клёв, вываживание, натяжение лески и получение улова.
-2. **Co-op** — синхронизация игроков, общие лодки/поездки и сохранение прогресса.
-3. **Fish collection** — каталог, редкости, особые варианты, размеры и стоимость.
-4. **Economy & quests** — торговцы, продажа улова, оборудование и задания.
-5. **Boats & islands** — лодки, маршруты, островные зоны, испытания и открытия.
-6. **World/map** — приключенческий мир и отдельный архив карты.
-7. **Visual approval loop** — для каждой 3D-модели сначала публикуется отдельный превью-рендер; в мод она попадает только после одобрения.
+## Build
 
-## Сборка
-
-Локально нужны JDK 25 и Gradle 9.9.4:
+Requires JDK 25 and Gradle 9.9.4:
 
 ```bash
 gradle clean test build
 ```
 
-Готовый JAR: `build/libs/`.
+The GitHub Actions workflow builds and tests on every push to `main`, then uploads the remapped JAR as a workflow artifact.
 
-Каждый push в `main` запускает GitHub Actions. JAR прикрепляется к результатам запуска в разделе **Actions → Build mod → Artifacts**.
+## Roadmap
 
-## Ассеты и права
+1. Replace the command-driven prototype with the custom fishing input and HUD after visual approval.
+2. Add multiplayer-safe bait, rods, reel upgrades and fish habitat rules.
+3. Add a persistent player wallet, fish journal and quest board.
+4. Add traders, boat handling, island routes and cooperative challenges.
+5. Build the curated adventure map and exportable world ZIP.
 
-Проект использует собственные код, модели, текстуры и звуки. Не добавляйте извлечённые из оригинальной игры файлы или материалы, на распространение которых нет разрешения.
+## Assets and rights
+
+All code and planned assets are original to this project. Do not add extracted assets from the source game or files without distribution permission.

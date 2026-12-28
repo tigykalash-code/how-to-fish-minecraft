@@ -3,11 +3,10 @@ package dev.tigykalash.castaway.fishing;
 import java.util.Objects;
 
 /**
- * Server-independent fishing state machine.
+ * Server-owned fishing state machine.
  *
- * <p>The Minecraft server will own the live session and send snapshots to
- * connected clients. Keeping this logic free of client classes makes it
- * straightforward to test and safe to reuse in multiplayer sessions.</p>
+ * <p>Clients never decide whether a catch succeeds. The logical server owns
+ * the bite timer, line tension, fish stamina and final catch result.</p>
  */
 public final class FishingSession {
     public enum State {
@@ -22,14 +21,52 @@ public final class FishingSession {
     private State state = State.WAITING_FOR_BITE;
     private double lineTension;
     private double fishStamina = 100.0;
+    private int biteTicksRemaining;
 
+    /**
+     * Creates a session for tests or for a bite that is triggered externally.
+     */
     public FishingSession(FishProfile fish) {
+        this(fish, -1);
+    }
+
+    /**
+     * @param biteDelayTicks number of server ticks until a bite; negative disables the timer
+     */
+    public FishingSession(FishProfile fish, int biteDelayTicks) {
         this.fish = Objects.requireNonNull(fish, "fish");
+        if (biteDelayTicks < -1) {
+            throw new IllegalArgumentException("biteDelayTicks must be -1 or greater.");
+        }
+        this.biteTicksRemaining = biteDelayTicks;
     }
 
     public void onBite() {
         requireState(State.WAITING_FOR_BITE);
         state = State.HOOKED;
+        biteTicksRemaining = 0;
+    }
+
+    /**
+     * Advances the waiting timer by one authoritative server tick.
+     *
+     * @return true exactly once, when the fish bites
+     */
+    public boolean tickWaitingForBite() {
+        if (state != State.WAITING_FOR_BITE || biteTicksRemaining < 0) {
+            return false;
+        }
+
+        if (biteTicksRemaining > 0) {
+            biteTicksRemaining--;
+        }
+
+        if (biteTicksRemaining == 0) {
+            onBite();
+            return true;
+        }
+
+        return false;
     }
 
     public void beginReeling() {
@@ -38,7 +75,7 @@ public final class FishingSession {
     }
 
     /**
-     * Applies one server tick of reeling input.
+     * Applies one simulation tick of reeling input.
      *
      * @param reelingPower player input in the range 0..1
      * @param fishResistance current resistance in the range 0..1
@@ -69,6 +106,19 @@ public final class FishingSession {
         return state;
     }
 
+    /**
+     * Gives the line some slack, reducing tension while allowing the fish to recover slightly.
+     */
+    public void easeLine(double amount) {
+        requireState(State.REELING);
+        if (!Double.isFinite(amount) || amount < 0.0) {
+            throw new IllegalArgumentException("Slack amount must be a finite non-negative value.");
+        }
+
+        lineTension = clamp(lineTension - amount, 0.0, 100.0);
+        fishStamina = clamp(fishStamina + 1.5, 0.0, 100.0);
+    }
+
     public FishProfile fish() {
         return fish;
     }
@@ -83,6 +133,10 @@ public final class FishingSession {
 
     public double fishStamina() {
         return fishStamina;
+    }
+
+    public int biteTicksRemaining() {
+        return biteTicksRemaining;
     }
 
     private void requireState(State expected) {
