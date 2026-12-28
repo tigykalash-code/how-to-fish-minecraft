@@ -8,14 +8,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
-import org.lwjgl.glfw.GLFW;
 
 public final class CastawayFishingClient implements ClientModInitializer {
     private static final KeyMapping REEL_KEY = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.castaway.reel",
-                    InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_R,
+                    InputConstants.Type.KEYBOARD,
+                    InputConstants.KEY_R,
                     KeyMapping.Category.MISC
             )
     );
@@ -23,8 +22,8 @@ public final class CastawayFishingClient implements ClientModInitializer {
     private static final KeyMapping SLACK_KEY = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.castaway.slack",
-                    InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_F,
+                    InputConstants.Type.KEYBOARD,
+                    InputConstants.KEY_F,
                     KeyMapping.Category.MISC
             )
     );
