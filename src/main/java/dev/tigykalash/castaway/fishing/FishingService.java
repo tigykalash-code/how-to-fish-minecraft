@@ -4,6 +4,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -135,7 +136,7 @@ public final class FishingService {
             return "В инвентаре нет улова из Castaway Fishing.";
         }
 
-        player.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, emeraldReward));
+        player.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, emeraldReward), Prediction.SERVER_ONLY);
         return "Продано рыб: " + fishCount + ". Получено изумрудов: " + emeraldReward + ".";
     }
 
@@ -157,7 +158,7 @@ public final class FishingService {
             case LANDED -> {
                 ItemStack catchStack = new ItemStack(Items.COD);
                 catchStack.set(DataComponents.CUSTOM_NAME, Component.literal(session.fish().displayName()));
-                player.getInventory().placeItemBackInInventory(catchStack);
+                player.getInventory().placeItemBackInInventory(catchStack, Prediction.SERVER_ONLY);
                 ACTIVE_SESSIONS.remove(player.getUUID());
                 return "Поймана рыба: " + session.fish().displayName()
                         + " (" + session.fish().rarity().name().toLowerCase(java.util.Locale.ROOT)
