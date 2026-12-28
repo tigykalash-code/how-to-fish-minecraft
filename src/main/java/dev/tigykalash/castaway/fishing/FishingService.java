@@ -2,6 +2,7 @@ package dev.tigykalash.castaway.fishing;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
@@ -195,7 +196,7 @@ public final class FishingService {
                     ));
                 }
                 if (server.getTickCount() % 10 == 0) {
-                    player.displayClientMessage(Component.literal(describe(session)), true);
+                    player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(describe(session))));
                 }
                 continue;
             }
