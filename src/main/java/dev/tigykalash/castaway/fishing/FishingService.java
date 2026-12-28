@@ -225,7 +225,7 @@ public final class FishingService {
             }
 
             if (server.getTickCount() % 5 == 0) {
-                player.displayClientMessage(Component.literal(describe(session)), true);
+                player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(describe(session))));
             }
         }
     }
