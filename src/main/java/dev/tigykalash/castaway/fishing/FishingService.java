@@ -68,9 +68,10 @@ public final class FishingService {
             return "У тебя уже есть активная рыбалка. Используй /castaway fish status.";
         }
 
+        ItemStack baitStack = player.getOffhandItem();
+        BaitKind bait = BaitKind.from(baitStack.getItem()).orElse(BaitKind.NONE);
         Optional<FishProfile> selectedFish = FishCatalog.selectFor(
-                player,
-                LAST_CAUGHT_FISH.get(playerId)
+                player, LAST_CAUGHT_FISH.get(playerId), bait
         );
         if (selectedFish.isEmpty()) {
             return "В этом водоёме сейчас не находится подходящей рыбы.";
@@ -79,7 +80,8 @@ public final class FishingService {
         FishProfile fish = selectedFish.get();
         FishingProgress progress = FishingProgressService.get(player);
         int rawBiteDelay = ThreadLocalRandom.current().nextInt(100, 181);
-        int biteDelay = Math.max(40, (int) Math.round(rawBiteDelay * Math.pow(0.88, progress.rodLevel())));
+        int biteDelay = Math.max(35, (int) Math.round(rawBiteDelay * Math.pow(0.88, progress.rodLevel()) * bait.biteDelayMultiplier()));
+        if (bait != BaitKind.NONE) baitStack.shrink(1);
         ACTIVE_SESSIONS.put(playerId, new FishingSession(fish, biteDelay));
         CONTROLS.put(playerId, NO_INPUT);
 

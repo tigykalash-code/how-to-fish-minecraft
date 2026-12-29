@@ -26,6 +26,7 @@ Cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric, i
 - Measured catch weights and weight-based sale prices.
 - Different temporary vanilla fish item appearances.
 - `/castaway fish pool` lists species available in the current location and time.
+- Optional bait is held in the offhand and consumed on cast: wheat seeds attract river/general fish, glow berries attract night-only fish, and kelp attracts ocean/deep-ocean fish. Bait shortens bite wait and stacks with the rod upgrade.
 
 ### Persistent player progression
 Player journal and equipment levels are stored on the player via Fabric's persistent data attachments and are copied on death.

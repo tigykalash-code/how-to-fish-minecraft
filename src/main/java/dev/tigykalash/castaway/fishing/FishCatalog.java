@@ -173,7 +173,15 @@ public final class FishCatalog {
      * when other species are available, making variety visible during testing.
      */
     public static Optional<FishProfile> selectFor(ServerPlayer player, String avoidFishId) {
+        return selectFor(player, avoidFishId, BaitKind.NONE);
+    }
+
+    public static Optional<FishProfile> selectFor(ServerPlayer player, String avoidFishId, BaitKind bait) {
         List<FishProfile> available = availableFor(player);
+        if (bait != BaitKind.NONE) {
+            List<FishProfile> attracted = available.stream().filter(bait::attracts).toList();
+            if (!attracted.isEmpty()) available = attracted;
+        }
         if (available.size() > 1 && avoidFishId != null) {
             List<FishProfile> alternatives = available.stream()
                     .filter(profile -> !profile.id().equals(avoidFishId))
