@@ -99,6 +99,7 @@ class FishingSessionTest {
     @Test
     void formattedCatchNameCanBeReadForSale() {
         FishProfile fish = testFish(0.4);
+        FishCatalog.register(fish);
         String itemName = FishCatalog.formatCatchName(fish, 1.25);
 
         FishCatalog.CaughtFish caughtFish = FishCatalog.parseCatchName(itemName).orElseThrow();
