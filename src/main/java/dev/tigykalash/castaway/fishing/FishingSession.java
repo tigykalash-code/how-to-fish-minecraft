@@ -23,6 +23,7 @@ public final class FishingSession {
     private State state = State.WAITING_FOR_BITE;
     private double lineTension;
     private double fishStamina = 100.0;
+    private final int initialBiteDelayTicks;
     private int biteTicksRemaining;
 
     public FishingSession(FishProfile fish) {
@@ -37,6 +38,7 @@ public final class FishingSession {
         if (biteDelayTicks < -1) {
             throw new IllegalArgumentException("biteDelayTicks must be -1 or greater.");
         }
+        this.initialBiteDelayTicks = biteDelayTicks;
         this.biteTicksRemaining = biteDelayTicks;
         this.catchWeightKg = fish.minWeightKg() == fish.maxWeightKg()
                 ? fish.minWeightKg()
@@ -128,6 +130,10 @@ public final class FishingSession {
 
     public int biteTicksRemaining() {
         return biteTicksRemaining;
+    }
+
+    public int initialBiteDelayTicks() {
+        return initialBiteDelayTicks;
     }
 
     private void requireState(State expected) {

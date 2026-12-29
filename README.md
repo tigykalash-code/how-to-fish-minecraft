@@ -33,7 +33,7 @@ A cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric,
 A second right-click pulls the line back and cancels the current attempt. The vanilla fishing bobber is a temporary visual stand-in until custom models are approved.
 
 ### Fish diversity
-The catalog now contains 13 species. River, ocean and deep-ocean pools differ, night-only species are restricted to night, and the previous catch is avoided when alternatives exist. Catches use three temporary vanilla item appearances (cod, salmon and tropical fish), with species name and measured weight on each item.
+The catalog now contains 14 species. River, ocean and deep-ocean pools differ, night-only species are restricted to night, and the previous catch is avoided when alternatives exist. Catches use three temporary vanilla item appearances (cod, salmon and tropical fish), with species name and measured weight on each item.
 
 Use `/castaway fish pool` to list the species available in the current biome and time of day.
 

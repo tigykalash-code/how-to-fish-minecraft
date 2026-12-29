@@ -85,6 +85,10 @@ public final class FishCatalog {
                 "abyssal_lantern", "Abyssal Lantern", "fish.castaway_fishing.abyssal_lantern",
                 FishRarity.EPIC, FishHabitat.DEEP_OCEAN, true, 1.5, 10.0, 22, 0.94
         ));
+        registerIfMissing(new FishProfile(
+                "starry_eel", "Starry Eel", "fish.castaway_fishing.starry_eel",
+                FishRarity.RARE, FishHabitat.DEEP_OCEAN, true, 1.2, 7.0, 16, 0.78
+        ));
     }
 
     public static void register(FishProfile profile) {
@@ -207,7 +211,7 @@ public final class FishCatalog {
     public static ItemStack createCatchStack(FishProfile profile, double weightKg) {
         Item item = switch (profile.id()) {
             case "blue_ribbon", "reed_pike", "stone_catfish", "tide_runner" -> Items.SALMON;
-            case "coral_glider", "golden_koi", "glassfin", "abyssal_lantern" -> Items.TROPICAL_FISH;
+            case "coral_glider", "golden_koi", "glassfin", "abyssal_lantern", "starry_eel" -> Items.TROPICAL_FISH;
             default -> Items.COD;
         };
 
