@@ -87,6 +87,25 @@ class FishingProgressTest {
     }
 
     @Test
+    void reelAndLineLoadoutsPersistAcrossJournalUpdates() {
+        FishingProgress progress = FishingProgress.empty()
+                .unlockReel(ReelType.QUICK).equipReel(ReelType.QUICK)
+                .unlockLine(LineType.BRAIDED).equipLine(LineType.BRAIDED)
+                .addEarnings(12).recordCatch(fish("gear_test", "Gear Test"), 1.5);
+
+        assertEquals(ReelType.QUICK, progress.equippedReel());
+        assertEquals(LineType.BRAIDED, progress.equippedLine());
+        assertEquals(Set.of(ReelType.STARTER.id(), ReelType.QUICK.id()), progress.ownedReelIds());
+        assertEquals(Set.of(LineType.STARTER.id(), LineType.BRAIDED.id()), progress.ownedLineIds());
+    }
+
+    @Test
+    void lockedReelAndLineCannotBeEquipped() {
+        assertThrows(IllegalStateException.class, () -> FishingProgress.empty().equipReel(ReelType.POWER));
+        assertThrows(IllegalStateException.class, () -> FishingProgress.empty().equipLine(LineType.BRAIDED));
+    }
+
+    @Test
     void invalidCatchWeightIsRejected() {
         assertThrows(IllegalArgumentException.class, () ->
                 FishingProgress.empty().recordCatch(fish("blue_ribbon", "Blue Ribbon"), 9.0)

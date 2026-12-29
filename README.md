@@ -47,7 +47,14 @@ Four rod profiles are available. The vanilla fishing rod remains the temporary v
 - `ocean` — slower bites, but better suited to strong pulls.
 - `precision` — stronger reeling with a more demanding line-tension trade-off.
 
-Use `/castaway rods` to compare rods, `/castaway rod buy <id>` to unlock one with emeralds, and `/castaway rod equip <id>` to switch your active rod. Owned rods and the equipped choice persist across reconnects. Existing reel and line upgrades stack with the selected rod profile.
+Use `/castaway rods` to compare rods, `/castaway rod buy <id>` to unlock one with emeralds, and `/castaway rod equip <id>` to switch your active rod. Owned rods and the equipped choice persist across reconnects.
+
+### Reel and line collections
+Each player starts with a standard reel and line. Additional options can be unlocked with emeralds:
+- Reels: `quick` improves reeling speed but raises line load; `control` is slower but gentler; `power` is strong and puts the greatest strain on the line.
+- Lines: `mono` reduces line load with a small reeling penalty; `fluoro` is a balanced upgrade; `braided` offers the strongest tension reduction and a slight reeling bonus.
+
+Use `/castaway reels` and `/castaway lines` to inspect gear, `/castaway reel buy <id>` / `/castaway line buy <id>` to unlock it, and `/castaway reel equip <id>` / `/castaway line equip <id>` to equip it. Ownership and selected gear persist. Reels and lines stack with the selected rod and the three permanent upgrade tracks. The existing vanilla item remains a placeholder until custom gear visuals are previewed and approved.
 
 ### Fisherman contracts
 Three permanent contracts use the saved fishing journal:
@@ -67,7 +74,7 @@ gradle clean test build
 GitHub Actions builds and tests each push to `main`, then uploads the remapped JAR as a workflow artifact.
 
 ## Roadmap
-1. Expand the rod and tackle collection with specialist reels, lines and unlock conditions.
+1. Add fishing hotspots, tackle progression milestones and specialist unlock conditions.
 2. Create preview sheets for all fish, equipment, boats, NPCs and island environment assets.
 3. Integrate only models/textures approved by the project owner.
 4. Add real traders, boat handling, island routes and cooperative challenges.

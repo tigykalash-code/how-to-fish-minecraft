@@ -63,7 +63,8 @@ public final class FishingProgressService {
                 + String.format(java.util.Locale.ROOT, "%.2f кг", progress.heaviestCatchKg()) + "\n"
                 + "Чаще всего ловил: " + mostCaught + "\n"
                 + "Всего заработано: " + progress.totalEarnings() + " изумрудов\n"
-                + "Установленная удочка: " + progress.equippedRod().displayName() + "\n"
+                + "Снасти: " + progress.equippedRod().displayName() + " / "
+                + progress.equippedReel().displayName() + " / " + progress.equippedLine().displayName() + "\n"
                 + upgrades;
     }
 
@@ -124,6 +125,72 @@ public final class FishingProgressService {
         if (!progress.ownedRodIds().contains(rod.id())) return "Удочка закрыта. Купить: /castaway rod buy " + rod.id() + ".";
         player.setAttached(PROGRESS, progress.equipRod(rod));
         return "Выбрана " + rod.displayName() + ". " + rod.description();
+    }
+
+    public static String reels(ServerPlayer player) {
+        FishingProgress progress = get(player);
+        StringBuilder out = new StringBuilder("Катушки (выбрана: ").append(progress.equippedReel().displayName()).append("):");
+        for (ReelType reel : ReelType.values()) {
+            out.append("\n").append(progress.ownedReelIds().contains(reel.id()) ? "[открыта] " : "[закрыта] ")
+                    .append(reel.id()).append(" — ").append(reel.displayName())
+                    .append(reel.price() > 0 ? " (" + reel.price() + " изумрудов)" : "")
+                    .append(reel.id().equals(progress.equippedReelId()) ? " [выбрана]" : "")
+                    .append("\n  ").append(reel.description());
+        }
+        return out.append("\nКупить: /castaway reel buy <id>; выбрать: /castaway reel equip <id>.").toString();
+    }
+
+    public static String lines(ServerPlayer player) {
+        FishingProgress progress = get(player);
+        StringBuilder out = new StringBuilder("Лески (выбрана: ").append(progress.equippedLine().displayName()).append("):");
+        for (LineType line : LineType.values()) {
+            out.append("\n").append(progress.ownedLineIds().contains(line.id()) ? "[открыта] " : "[закрыта] ")
+                    .append(line.id()).append(" — ").append(line.displayName())
+                    .append(line.price() > 0 ? " (" + line.price() + " изумрудов)" : "")
+                    .append(line.id().equals(progress.equippedLineId()) ? " [выбрана]" : "")
+                    .append("\n  ").append(line.description());
+        }
+        return out.append("\nКупить: /castaway line buy <id>; выбрать: /castaway line equip <id>.").toString();
+    }
+
+    public static String buyReel(ServerPlayer player, String id) {
+        ReelType reel = ReelType.find(id).orElse(null);
+        if (reel == null) return "Неизвестная катушка. Список: /castaway reels.";
+        FishingProgress progress = get(player);
+        if (progress.ownedReelIds().contains(reel.id())) return "Эта катушка уже разблокирована.";
+        if (countEmeralds(player) < reel.price()) return "Не хватает изумрудов. Нужно: " + reel.price() + ".";
+        removeEmeralds(player, reel.price());
+        player.setAttached(PROGRESS, progress.unlockReel(reel));
+        return "Разблокирована катушка «" + reel.displayName() + "». Выбрать: /castaway reel equip " + reel.id() + ".";
+    }
+
+    public static String equipReel(ServerPlayer player, String id) {
+        ReelType reel = ReelType.find(id).orElse(null);
+        if (reel == null) return "Неизвестная катушка. Список: /castaway reels.";
+        FishingProgress progress = get(player);
+        if (!progress.ownedReelIds().contains(reel.id())) return "Катушка закрыта. Купить: /castaway reel buy " + reel.id() + ".";
+        player.setAttached(PROGRESS, progress.equipReel(reel));
+        return "Выбрана катушка «" + reel.displayName() + "». " + reel.description();
+    }
+
+    public static String buyLine(ServerPlayer player, String id) {
+        LineType line = LineType.find(id).orElse(null);
+        if (line == null) return "Неизвестная леска. Список: /castaway lines.";
+        FishingProgress progress = get(player);
+        if (progress.ownedLineIds().contains(line.id())) return "Эта леска уже разблокирована.";
+        if (countEmeralds(player) < line.price()) return "Не хватает изумрудов. Нужно: " + line.price() + ".";
+        removeEmeralds(player, line.price());
+        player.setAttached(PROGRESS, progress.unlockLine(line));
+        return "Разблокирована леска «" + line.displayName() + "». Выбрать: /castaway line equip " + line.id() + ".";
+    }
+
+    public static String equipLine(ServerPlayer player, String id) {
+        LineType line = LineType.find(id).orElse(null);
+        if (line == null) return "Неизвестная леска. Список: /castaway lines.";
+        FishingProgress progress = get(player);
+        if (!progress.ownedLineIds().contains(line.id())) return "Леска закрыта. Купить: /castaway line buy " + line.id() + ".";
+        player.setAttached(PROGRESS, progress.equipLine(line));
+        return "Выбрана леска «" + line.displayName() + "». " + line.description();
     }
 
     public static String upgrade(ServerPlayer player, UpgradeKind kind) {

@@ -277,9 +277,14 @@ public final class FishingService {
                     double resistance = fishResistance(server.getTickCount(), playerId);
                     FishingProgress progress = FishingProgressService.get(player);
                     double reelPower = Math.min(1.0, (0.62 + progress.reelLevel() * 0.08)
-                            * progress.equippedRod().reelPowerMultiplier());
-                    double lineStrength = Math.max(0.55, Math.min(1.0,
-                            (1.0 - progress.lineLevel() * 0.15) * progress.equippedRod().lineTensionMultiplier()));
+                            * progress.equippedRod().reelPowerMultiplier()
+                            * progress.equippedReel().reelPowerMultiplier()
+                            * progress.equippedLine().reelPowerMultiplier());
+                    double lineStrength = Math.max(0.45, Math.min(1.0,
+                            (1.0 - progress.lineLevel() * 0.15)
+                                    * progress.equippedRod().lineTensionMultiplier()
+                                    * progress.equippedReel().lineTensionMultiplier()
+                                    * progress.equippedLine().lineTensionMultiplier()));
                     session.applyReelInput(reelPower, resistance, lineStrength);
                 }
 

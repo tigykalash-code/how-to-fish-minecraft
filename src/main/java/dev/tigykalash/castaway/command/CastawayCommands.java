@@ -55,6 +55,28 @@ public final class CastawayCommands {
                                         execute(context.getSource(), FishingProgressService.equipRod(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))
                                 )))
                         )
+                        .then(Commands.literal("reels").executes(context ->
+                                execute(context.getSource(), FishingProgressService.reels(context.getSource().getPlayerOrException()))
+                        ))
+                        .then(Commands.literal("lines").executes(context ->
+                                execute(context.getSource(), FishingProgressService.lines(context.getSource().getPlayerOrException()))
+                        ))
+                        .then(Commands.literal("reel")
+                                .then(Commands.literal("buy").then(Commands.argument("id", StringArgumentType.word()).executes(context ->
+                                        execute(context.getSource(), FishingProgressService.buyReel(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))
+                                )))
+                                .then(Commands.literal("equip").then(Commands.argument("id", StringArgumentType.word()).executes(context ->
+                                        execute(context.getSource(), FishingProgressService.equipReel(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))
+                                )))
+                        )
+                        .then(Commands.literal("line")
+                                .then(Commands.literal("buy").then(Commands.argument("id", StringArgumentType.word()).executes(context ->
+                                        execute(context.getSource(), FishingProgressService.buyLine(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))
+                                )))
+                                .then(Commands.literal("equip").then(Commands.argument("id", StringArgumentType.word()).executes(context ->
+                                        execute(context.getSource(), FishingProgressService.equipLine(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))
+                                )))
+                        )
                         .then(Commands.literal("upgrades").executes(context ->
                                 execute(context.getSource(), FishingProgressService.upgrades(context.getSource().getPlayerOrException()))
                         ))
@@ -92,7 +114,7 @@ public final class CastawayCommands {
                             context.getSource().sendSuccess(
                                     () -> Component.literal(
                                             "Castaway Fishing: /castaway fish pool, status, sell; /castaway journal; "
-                                                    + "/castaway upgrades; /castaway quests"
+                                                    + "/castaway rods, /castaway reels, /castaway lines; /castaway upgrades; /castaway quests"
                                     ),
                                     false
                             );
