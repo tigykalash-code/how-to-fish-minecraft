@@ -44,6 +44,17 @@ public final class CastawayCommands {
                         .then(Commands.literal("journal").executes(context ->
                                 execute(context.getSource(), FishingProgressService.journal(context.getSource().getPlayerOrException()))
                         ))
+                        .then(Commands.literal("rods").executes(context ->
+                                execute(context.getSource(), FishingProgressService.rods(context.getSource().getPlayerOrException()))
+                        ))
+                        .then(Commands.literal("rod")
+                                .then(Commands.literal("buy").then(Commands.argument("id", StringArgumentType.word()).executes(context ->
+                                        execute(context.getSource(), FishingProgressService.buyRod(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))
+                                )))
+                                .then(Commands.literal("equip").then(Commands.argument("id", StringArgumentType.word()).executes(context ->
+                                        execute(context.getSource(), FishingProgressService.equipRod(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))
+                                )))
+                        )
                         .then(Commands.literal("upgrades").executes(context ->
                                 execute(context.getSource(), FishingProgressService.upgrades(context.getSource().getPlayerOrException()))
                         ))

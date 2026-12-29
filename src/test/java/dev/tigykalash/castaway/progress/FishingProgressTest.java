@@ -6,6 +6,7 @@ import dev.tigykalash.castaway.fishing.FishRarity;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -63,6 +64,18 @@ class FishingProgressTest {
                 .withUpgrade(UpgradeKind.ROD);
 
         assertThrows(IllegalStateException.class, () -> progress.withUpgrade(UpgradeKind.ROD));
+    }
+
+    @Test
+    void rodUnlockAndEquipmentChoicePersistInProgressState() {
+        FishingProgress progress = FishingProgress.empty().unlockRod(RodType.RIVER).equipRod(RodType.RIVER);
+        assertEquals(Set.of(RodType.STARTER.id(), RodType.RIVER.id()), progress.ownedRodIds());
+        assertEquals(RodType.RIVER, progress.equippedRod());
+    }
+
+    @Test
+    void lockedRodCannotBeEquipped() {
+        assertThrows(IllegalStateException.class, () -> FishingProgress.empty().equipRod(RodType.OCEAN));
     }
 
     @Test

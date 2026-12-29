@@ -80,7 +80,8 @@ public final class FishingService {
         FishProfile fish = selectedFish.get();
         FishingProgress progress = FishingProgressService.get(player);
         int rawBiteDelay = ThreadLocalRandom.current().nextInt(100, 181);
-        int biteDelay = Math.max(35, (int) Math.round(rawBiteDelay * Math.pow(0.88, progress.rodLevel()) * bait.biteDelayMultiplier()));
+        int biteDelay = Math.max(35, (int) Math.round(rawBiteDelay * Math.pow(0.88, progress.rodLevel())
+                * bait.biteDelayMultiplier() * progress.equippedRod().biteDelayMultiplier()));
         if (bait != BaitKind.NONE) baitStack.shrink(1);
         ACTIVE_SESSIONS.put(playerId, new FishingSession(fish, biteDelay));
         CONTROLS.put(playerId, NO_INPUT);
@@ -275,8 +276,10 @@ public final class FishingService {
                 } else if (controls.reeling()) {
                     double resistance = fishResistance(server.getTickCount(), playerId);
                     FishingProgress progress = FishingProgressService.get(player);
-                    double reelPower = 0.62 + progress.reelLevel() * 0.08;
-                    double lineStrength = Math.max(0.55, 1.0 - progress.lineLevel() * 0.15);
+                    double reelPower = Math.min(1.0, (0.62 + progress.reelLevel() * 0.08)
+                            * progress.equippedRod().reelPowerMultiplier());
+                    double lineStrength = Math.max(0.55, Math.min(1.0,
+                            (1.0 - progress.lineLevel() * 0.15) * progress.equippedRod().lineTensionMultiplier()));
                     session.applyReelInput(reelPower, resistance, lineStrength);
                 }
 

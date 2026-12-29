@@ -7,6 +7,7 @@ import dev.tigykalash.castaway.fishing.FishProfile;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 public record FishingProgress(
         Map<String, Integer> fishCatches,
@@ -15,7 +16,9 @@ public record FishingProgress(
         long totalEarnings,
         int rodLevel,
         int reelLevel,
-        int lineLevel
+        int lineLevel,
+        Set<String> ownedRodIds,
+        String equippedRodId
 ) {
     public static final Codec<FishingProgress> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.unboundedMap(Codec.STRING, Codec.INT)
@@ -28,12 +31,22 @@ public record FishingProgress(
             Codec.LONG.optionalFieldOf("total_earnings", 0L).forGetter(FishingProgress::totalEarnings),
             Codec.INT.optionalFieldOf("rod_level", 0).forGetter(FishingProgress::rodLevel),
             Codec.INT.optionalFieldOf("reel_level", 0).forGetter(FishingProgress::reelLevel),
-            Codec.INT.optionalFieldOf("line_level", 0).forGetter(FishingProgress::lineLevel)
+            Codec.INT.optionalFieldOf("line_level", 0).forGetter(FishingProgress::lineLevel),
+            Codec.STRING.listOf().xmap(Set::copyOf, values -> values.stream().sorted().toList())
+                    .optionalFieldOf("owned_rods", Set.of(RodType.STARTER.id())).forGetter(FishingProgress::ownedRodIds),
+            Codec.STRING.optionalFieldOf("equipped_rod", RodType.STARTER.id()).forGetter(FishingProgress::equippedRodId)
     ).apply(instance, FishingProgress::new));
 
     public FishingProgress {
         fishCatches = Map.copyOf(Objects.requireNonNull(fishCatches, "fishCatches"));
         bestWeightsKg = Map.copyOf(Objects.requireNonNull(bestWeightsKg, "bestWeightsKg"));
+        ownedRodIds = Set.copyOf(Objects.requireNonNull(ownedRodIds, "ownedRodIds"));
+        Objects.requireNonNull(equippedRodId, "equippedRodId");
+        if (ownedRodIds.isEmpty() || !ownedRodIds.contains(RodType.STARTER.id())
+                || !ownedRodIds.contains(equippedRodId) || RodType.find(equippedRodId).isEmpty()
+                || ownedRodIds.stream().anyMatch(id -> RodType.find(id).isEmpty())) {
+            throw new IllegalArgumentException("Rod ownership data is invalid.");
+        }
 
         if (totalCatches < 0 || totalEarnings < 0) {
             throw new IllegalArgumentException("Progress totals cannot be negative.");
@@ -55,8 +68,15 @@ public record FishingProgress(
         }
     }
 
+    public FishingProgress(Map<String, Integer> fishCatches, Map<String, Double> bestWeightsKg,
+                           int totalCatches, long totalEarnings, int rodLevel, int reelLevel, int lineLevel) {
+        this(fishCatches, bestWeightsKg, totalCatches, totalEarnings, rodLevel, reelLevel, lineLevel,
+                Set.of(RodType.STARTER.id()), RodType.STARTER.id());
+    }
+
     public static FishingProgress empty() {
-        return new FishingProgress(Map.of(), Map.of(), 0, 0L, 0, 0, 0);
+        return new FishingProgress(Map.of(), Map.of(), 0, 0L, 0, 0, 0,
+                Set.of(RodType.STARTER.id()), RodType.STARTER.id());
     }
 
     public FishingProgress recordCatch(FishProfile fish, double weightKg) {
@@ -78,7 +98,9 @@ public record FishingProgress(
                 totalEarnings,
                 rodLevel,
                 reelLevel,
-                lineLevel
+                lineLevel,
+                ownedRodIds,
+                equippedRodId
         );
     }
 
@@ -114,18 +136,34 @@ public record FishingProgress(
         return switch (kind) {
             case ROD -> new FishingProgress(
                     fishCatches, bestWeightsKg, totalCatches, totalEarnings,
-                    rodLevel + 1, reelLevel, lineLevel
+                    rodLevel + 1, reelLevel, lineLevel, ownedRodIds, equippedRodId
             );
             case REEL -> new FishingProgress(
                     fishCatches, bestWeightsKg, totalCatches, totalEarnings,
-                    rodLevel, reelLevel + 1, lineLevel
+                    rodLevel, reelLevel + 1, lineLevel, ownedRodIds, equippedRodId
             );
             case LINE -> new FishingProgress(
                     fishCatches, bestWeightsKg, totalCatches, totalEarnings,
-                    rodLevel, reelLevel, lineLevel + 1
+                    rodLevel, reelLevel, lineLevel + 1, ownedRodIds, equippedRodId
             );
         };
     }
+
+    public FishingProgress unlockRod(RodType rod) {
+        if (ownedRodIds.contains(rod.id())) return this;
+        Set<String> owned = new java.util.HashSet<>(ownedRodIds);
+        owned.add(rod.id());
+        return new FishingProgress(fishCatches, bestWeightsKg, totalCatches, totalEarnings,
+                rodLevel, reelLevel, lineLevel, owned, equippedRodId);
+    }
+
+    public FishingProgress equipRod(RodType rod) {
+        if (!ownedRodIds.contains(rod.id())) throw new IllegalStateException("Rod is not unlocked.");
+        return new FishingProgress(fishCatches, bestWeightsKg, totalCatches, totalEarnings,
+                rodLevel, reelLevel, lineLevel, ownedRodIds, rod.id());
+    }
+
+    public RodType equippedRod() { return RodType.byId(equippedRodId); }
 
     public int discoveredSpecies() {
         return (int) fishCatches.values().stream().filter(count -> count > 0).count();

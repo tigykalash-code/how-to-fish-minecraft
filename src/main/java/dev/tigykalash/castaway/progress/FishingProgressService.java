@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
+import dev.tigykalash.castaway.progress.RodType;
 
 import java.util.Comparator;
 import java.util.Map;
@@ -88,6 +89,40 @@ public final class FishingProgressService {
         }
 
         return message.toString();
+    }
+
+    public static String rods(ServerPlayer player) {
+        FishingProgress progress = get(player);
+        StringBuilder out = new StringBuilder("Удочки (выбрана: ").append(progress.equippedRod().displayName()).append("):");
+        for (RodType rod : RodType.values()) {
+            out.append("\n").append(progress.ownedRodIds().contains(rod.id()) ? "[открыта] " : "[закрыта] ")
+                    .append(rod.id()).append(" — ").append(rod.displayName())
+                    .append(rod.price() > 0 ? " (" + rod.price() + " изумрудов)" : "")
+                    .append(rod.id().equals(progress.equippedRodId()) ? " [выбрана]" : "")
+                    .append("\n  ").append(rod.description());
+        }
+        return out.append("\nКупить: /castaway rod buy <id>; выбрать: /castaway rod equip <id>.").toString();
+    }
+
+    public static String buyRod(ServerPlayer player, String id) {
+        RodType rod = RodType.find(id).orElse(null);
+        if (rod == null) return "Неизвестная удочка. Список: /castaway rods.";
+        FishingProgress progress = get(player);
+        if (progress.ownedRodIds().contains(rod.id())) return "Эта удочка уже разблокирована.";
+        int emeralds = countEmeralds(player);
+        if (emeralds < rod.price()) return "Не хватает изумрудов. Нужно: " + rod.price() + ", у тебя: " + emeralds + ".";
+        removeEmeralds(player, rod.price());
+        player.setAttached(PROGRESS, progress.unlockRod(rod));
+        return "Разблокирована " + rod.displayName() + "! Выбрать: /castaway rod equip " + rod.id() + ".";
+    }
+
+    public static String equipRod(ServerPlayer player, String id) {
+        RodType rod = RodType.find(id).orElse(null);
+        if (rod == null) return "Неизвестная удочка. Список: /castaway rods.";
+        FishingProgress progress = get(player);
+        if (!progress.ownedRodIds().contains(rod.id())) return "Удочка закрыта. Купить: /castaway rod buy " + rod.id() + ".";
+        player.setAttached(PROGRESS, progress.equipRod(rod));
+        return "Выбрана " + rod.displayName() + ". " + rod.description();
     }
 
     public static String upgrade(ServerPlayer player, UpgradeKind kind) {

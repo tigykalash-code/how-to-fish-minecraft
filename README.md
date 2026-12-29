@@ -40,6 +40,15 @@ Commands:
 
 Each upgrade has three levels. Purchases cost emeralds, and the effects are applied to the server-side fishing simulation.
 
+### Rod collection and tackle
+Four rod profiles are available. The vanilla fishing rod remains the temporary visual placeholder:
+- `starter` — balanced starting rod.
+- `river` — faster bites and a gentler line profile.
+- `ocean` — slower bites, but better suited to strong pulls.
+- `precision` — stronger reeling with a more demanding line-tension trade-off.
+
+Use `/castaway rods` to compare rods, `/castaway rod buy <id>` to unlock one with emeralds, and `/castaway rod equip <id>` to switch your active rod. Owned rods and the equipped choice persist across reconnects. Existing reel and line upgrades stack with the selected rod profile.
+
 ### Fisherman contracts
 Three permanent contracts use the saved fishing journal:
 - `first_catches`: catch 5 fish — reward 8 emeralds.
@@ -58,7 +67,7 @@ gradle clean test build
 GitHub Actions builds and tests each push to `main`, then uploads the remapped JAR as a workflow artifact.
 
 ## Roadmap
-1. Add bait types and fish-specific behavior.
+1. Expand the rod and tackle collection with specialist reels, lines and unlock conditions.
 2. Create preview sheets for all fish, equipment, boats, NPCs and island environment assets.
 3. Integrate only models/textures approved by the project owner.
 4. Add real traders, boat handling, island routes and cooperative challenges.
