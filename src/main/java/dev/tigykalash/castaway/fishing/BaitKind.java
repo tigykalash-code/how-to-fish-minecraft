@@ -7,22 +7,19 @@ import java.util.Arrays;
 import java.util.Optional;
 
 public enum BaitKind {
-    NONE("none", null, 1.0, "без наживки", 0, 0),
-    RIVER_SEEDS("river_seeds", Items.WHEAT_SEEDS, 0.88, "речные семена", 8, 3),
-    NIGHT_BERRIES("night_berries", Items.GLOW_BERRIES, 0.82, "ночные ягоды", 4, 5),
-    OCEAN_KELP("ocean_kelp", Items.KELP, 0.90, "морская ламинария", 8, 3);
+    NONE("none", 1.0, "без наживки", 0, 0),
+    RIVER_SEEDS("river_seeds", 0.88, "речные семена", 8, 3),
+    NIGHT_BERRIES("night_berries", 0.82, "ночные ягоды", 4, 5),
+    OCEAN_KELP("ocean_kelp", 0.90, "морская ламинария", 8, 3);
 
     private final String id;
-    private final Item item;
     private final double biteDelayMultiplier;
     private final String displayName;
     private final int packSize;
     private final int packPrice;
 
-    BaitKind(String id, Item item, double biteDelayMultiplier, String displayName,
-             int packSize, int packPrice) {
+    BaitKind(String id, double biteDelayMultiplier, String displayName, int packSize, int packPrice) {
         this.id = id;
-        this.item = item;
         this.biteDelayMultiplier = biteDelayMultiplier;
         this.displayName = displayName;
         this.packSize = packSize;
@@ -30,7 +27,20 @@ public enum BaitKind {
     }
 
     public String id() { return id; }
-    public Item item() { return item; }
+
+    /**
+     * Resolve vanilla item references lazily. This keeps the data-only bait
+     * catalog testable without triggering Minecraft's item registry bootstrap.
+     */
+    public Item item() {
+        return switch (this) {
+            case NONE -> null;
+            case RIVER_SEEDS -> Items.WHEAT_SEEDS;
+            case NIGHT_BERRIES -> Items.GLOW_BERRIES;
+            case OCEAN_KELP -> Items.KELP;
+        };
+    }
+
     public double biteDelayMultiplier() { return biteDelayMultiplier; }
     public String displayName() { return displayName; }
     public int packSize() { return packSize; }
@@ -51,7 +61,8 @@ public enum BaitKind {
 
     public static Optional<BaitKind> from(Item item) {
         for (BaitKind bait : values()) {
-            if (bait.item != null && bait.item == item) return Optional.of(bait);
+            Item baitItem = bait.item();
+            if (baitItem != null && baitItem == item) return Optional.of(bait);
         }
         return Optional.empty();
     }
