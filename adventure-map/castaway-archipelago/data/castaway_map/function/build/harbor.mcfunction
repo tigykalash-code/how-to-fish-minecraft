@@ -1,0 +1,30 @@
+# Main island: the safe starting harbour.
+fill ~-13 ~-6 ~-13 ~13 ~-6 ~13 minecraft:stone
+fill ~-14 ~-5 ~-14 ~14 ~-5 ~14 minecraft:stone
+fill ~-12 ~-4 ~-12 ~12 ~-4 ~12 minecraft:dirt
+fill ~-10 ~-3 ~-10 ~10 ~-3 ~10 minecraft:dirt
+fill ~-9 ~-2 ~-9 ~9 ~-2 ~9 minecraft:dirt
+fill ~-10 ~-1 ~-10 ~10 ~-1 ~10 minecraft:sand
+fill ~-7 ~-1 ~-7 ~7 ~-1 ~7 minecraft:grass_block
+fill ~-8 ~0 ~-8 ~-2 ~3 ~-2 minecraft:spruce_planks
+fill ~-7 ~1 ~-7 ~-3 ~2 ~-3 minecraft:air
+fill ~-9 ~4 ~-9 ~-1 ~4 ~-1 minecraft:spruce_planks
+fill ~-5 ~0 ~-2 ~-4 ~1 ~-2 minecraft:air
+setblock ~-8 ~2 ~-5 minecraft:glass_pane
+setblock ~-2 ~2 ~-5 minecraft:glass_pane
+setblock ~-5 ~0 ~-6 minecraft:crafting_table
+setblock ~-3 ~0 ~-6 minecraft:barrel
+setblock ~-7 ~0 ~-3 minecraft:lantern
+fill ~4 ~0 ~4 ~4 ~5 ~4 minecraft:oak_log
+fill ~2 ~4 ~2 ~6 ~6 ~6 minecraft:oak_leaves
+fill ~3 ~6 ~3 ~5 ~7 ~5 minecraft:oak_leaves
+fill ~10 ~-1 ~-2 ~25 ~-1 ~2 minecraft:oak_planks
+fill ~10 ~0 ~-2 ~10 ~0 ~2 minecraft:oak_fence
+fill ~25 ~0 ~-2 ~25 ~0 ~2 minecraft:oak_fence
+fill ~10 ~0 ~-2 ~25 ~0 ~-2 minecraft:oak_fence
+fill ~10 ~0 ~2 ~25 ~0 ~2 minecraft:oak_fence
+setblock ~13 ~0 ~0 minecraft:barrel
+setblock ~18 ~0 ~0 minecraft:chest
+setblock ~23 ~0 ~0 minecraft:lantern
+setblock ~7 ~-1 ~-4 minecraft:campfire
+setblock ~-10 ~-1 ~5 minecraft:hay_block

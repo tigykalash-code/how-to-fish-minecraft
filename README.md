@@ -59,6 +59,9 @@ Each player starts with a standard reel and line. Additional options can be unlo
 
 Use `/castaway reels` and `/castaway lines` to inspect gear, `/castaway reel buy <id>` / `/castaway line buy <id>` to unlock it, and `/castaway reel equip <id>` / `/castaway line equip <id>` to equip it. Ownership and selected gear persist. Reels and lines stack with the selected rod and the three permanent upgrade tracks. The existing vanilla item remains a placeholder until custom gear visuals are previewed and approved.
 
+### Starter archipelago map
+The mod includes a first map generator with four islands: Harbour Island, Riverwood, Coral Shelf and Deepwatch. In a new Creative world with cheats enabled, run /execute positioned 0 100 0 run function castaway_map:generate. The generator overwrites its 145 × 145 block ocean area and defines local river, warm-ocean and deep-ocean fishing zones, so use a fresh world. GitHub Actions exports the map pack as a separate ZIP and includes its functions in the mod JAR.
+
 ### Fisherman contracts
 Three permanent contracts use the saved fishing journal:
 - `first_catches`: catch 5 fish — reward 8 emeralds.
@@ -80,8 +83,8 @@ GitHub Actions builds and tests each push to `main`, then uploads the remapped J
 1. Connect the command-backed supply shop to physical island traders and graphical trading screens in the adventure map.
 2. Create preview sheets for all fish, equipment, boats, NPCs and island environment assets.
 3. Integrate only models/textures approved by the project owner.
-4. Add real traders, boat handling, island routes and cooperative challenges.
-5. Build and export the hybrid adventure map.
+4. Add physical trader NPCs, a graphical shop interface, boat handling and island routes.
+5. Expand the archipelago into a full story/adventure map with cooperative challenges and a downloadable world save.
 
 ## Assets and rights
 All code and planned assets are original to this project. Do not add extracted game assets or files without distribution permission.

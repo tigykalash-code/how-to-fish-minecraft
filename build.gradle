@@ -35,6 +35,10 @@ dependencies {
 }
 
 processResources {
+    from("adventure-map/castaway-archipelago/data") {
+        into "data"
+    }
+
     def projectVersion = project.version
     inputs.property "version", projectVersion
 

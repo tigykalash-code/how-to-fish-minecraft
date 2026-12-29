@@ -31,6 +31,13 @@ jobs:
       - name: Build and test
         run: gradle clean test build
 
+      - name: Validate and package archipelago map
+        run: |
+          python3 -m json.tool adventure-map/castaway-archipelago/pack.mcmeta > /dev/null
+          mkdir -p build/distributions
+          cd adventure-map/castaway-archipelago
+          zip -qr ../../build/distributions/castaway-archipelago-26.3.zip pack.mcmeta data README.md
+
       - name: Upload mod JAR
         uses: actions/upload-artifact@v7
         with:
@@ -38,5 +45,13 @@ jobs:
           path: |
             build/libs/castaway-fishing-*.jar
             !build/libs/*-sources.jar
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload archipelago map pack
+        uses: actions/upload-artifact@v7
+        with:
+          name: castaway-archipelago-26.3-${{ github.run_number }}
+          path: build/distributions/castaway-archipelago-26.3.zip
           if-no-files-found: error
           retention-days: 14
