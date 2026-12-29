@@ -1,13 +1,11 @@
 package dev.tigykalash.castaway.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.tigykalash.castaway.fishing.FishingService;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 
 public final class CastawayCommands {
     private CastawayCommands() {
@@ -22,6 +20,9 @@ public final class CastawayCommands {
                                 ))
                                 .then(Commands.literal("status").executes(context ->
                                         execute(context.getSource(), FishingService.status(context.getSource().getPlayerOrException()))
+                                ))
+                                .then(Commands.literal("pool").executes(context ->
+                                        execute(context.getSource(), FishingService.pool(context.getSource().getPlayerOrException()))
                                 ))
                                 .then(Commands.literal("reel").executes(context ->
                                         execute(context.getSource(), FishingService.reel(context.getSource().getPlayerOrException()))
@@ -38,7 +39,9 @@ public final class CastawayCommands {
                         )
                         .executes(context -> {
                             context.getSource().sendSuccess(
-                                    () -> Component.literal("Castaway Fishing: /castaway fish cast, status, reel, slack, cancel, sell"),
+                                    () -> Component.literal(
+                                            "Castaway Fishing: rod RMB on water; R reel; F slack; /castaway fish pool, status, sell"
+                                    ),
                                     false
                             );
                             return Command.SINGLE_SUCCESS;

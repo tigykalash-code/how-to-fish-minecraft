@@ -20,34 +20,28 @@ A cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric,
 - Loom: 1.20-SNAPSHOT
 - Gradle: 9.9.4
 
-## Playable fishing prototype
-
-The mod currently registers five original fish profiles and a server-authoritative fishing loop.
+## Fishing prototype
 
 ### Controls
-
-1. Hold a vanilla fishing rod and right-click to cast.
-2. Fish selection depends on the biome and time of day:
-   - Sunny Darter prefers rivers.
-   - Coral Glider appears in oceans.
-   - Glassfin is reserved for deep oceans at night.
-   - Moonfin is a night catch.
-   - Blue Ribbon can be found in most waters.
+1. Hold a fishing rod and aim directly at a water surface.
+2. Right-click to cast. The vanilla bobber and line are now allowed to render.
 3. Wait for the bite message.
-4. Hold **R** to reel in.
-5. Hold **F** to ease the line when tension rises.
-6. Fish have individual pull strengths and randomly generated weights.
-7. Catch weight contributes to sale value; the displayed catch name includes its measured weight.
+4. Hold **R** to reel in and **F** to ease the line.
+5. The action bar displays readable progress bars for line tension and fish fatigue.
+6. Catching or losing the fish removes the bobber cleanly.
 
-The action bar displays bite countdown, line tension and fish stamina. Each player has a separate server-owned session, so multiple players can fish at the same time.
+A second right-click pulls the line back and cancels the current attempt. The vanilla fishing bobber is a temporary visual stand-in until custom models are approved.
 
-The vanilla fishing rod and named vanilla cod are temporary visual stand-ins. No custom 3D model or texture has been added pending owner approval.
+### Fish diversity
+The catalog now contains 13 species. River, ocean and deep-ocean pools differ, night-only species are restricted to night, and the previous catch is avoided when alternatives exist. Catches use three temporary vanilla item appearances (cod, salmon and tropical fish), with species name and measured weight on each item.
+
+Use `/castaway fish pool` to list the species available in the current biome and time of day.
 
 ### Commands
-
 - `/castaway` — show help.
-- `/castaway fish cast` — start a fishing session without using the rod.
+- `/castaway fish cast` — command-based test cast.
 - `/castaway fish status` — inspect the session.
+- `/castaway fish pool` — list fish available here and now.
 - `/castaway fish reel` — advance the command-based fallback simulation.
 - `/castaway fish slack` — ease the line via command.
 - `/castaway fish cancel` — end the current attempt.
@@ -65,11 +59,11 @@ GitHub Actions builds and tests on every push to `main`, then uploads the remapp
 
 ## Roadmap
 
-1. Add bait, rod upgrades, fish habitats and visual catch feedback.
+1. Add bait, rod upgrades, fish-specific behavior and catch feedback.
 2. Add a persistent player wallet, fish journal and quest board.
 3. Add traders, boat handling, island routes and cooperative challenges.
 4. Build the curated adventure map and exportable world ZIP.
-5. Replace placeholder visuals only after the owner approves model and texture previews.
+5. Replace placeholders only after the owner approves model and texture previews.
 
 ## Assets and rights
 

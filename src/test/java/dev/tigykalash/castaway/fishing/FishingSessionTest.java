@@ -31,7 +31,6 @@ class FishingSessionTest {
     @Test
     void fishCanBeLandedWithSteadyReeling() {
         FishingSession session = new FishingSession(testFish(0.5));
-
         session.onBite();
         session.beginReeling();
 
@@ -45,7 +44,6 @@ class FishingSessionTest {
     @Test
     void excessiveTensionMakesTheFishEscape() {
         FishingSession session = new FishingSession(testFish(1.0));
-
         session.onBite();
         session.beginReeling();
 
@@ -59,14 +57,12 @@ class FishingSessionTest {
     @Test
     void invalidTransitionIsRejected() {
         FishingSession session = new FishingSession(testFish(0.5));
-
         assertThrows(IllegalStateException.class, session::beginReeling);
     }
 
     @Test
     void biteTimerTriggersExactlyOnce() {
         FishingSession session = new FishingSession(testFish(0.4), 2);
-
         assertTrue(!session.tickWaitingForBite());
         assertTrue(session.tickWaitingForBite());
         assertEquals(FishingSession.State.HOOKED, session.state());
@@ -101,7 +97,6 @@ class FishingSessionTest {
         FishProfile fish = testFish(0.4);
         FishCatalog.register(fish);
         String itemName = FishCatalog.formatCatchName(fish, 1.25);
-
         FishCatalog.CaughtFish caughtFish = FishCatalog.parseCatchName(itemName).orElseThrow();
 
         assertEquals("test_fish", caughtFish.profile().id());
@@ -113,6 +108,26 @@ class FishingSessionTest {
     void malformedCatchNamesCannotBeSold() {
         assertTrue(FishCatalog.parseCatchName("Test Fish — 999 kg").isEmpty());
         assertTrue(FishCatalog.parseCatchName("Test Fish — unknown kg").isEmpty());
+    }
+
+    @Test
+    void riverAndOceanHabitatsOfferSeveralSpecies() {
+        assertTrue(FishCatalog.availableFor(true, false, false, false).size() >= 5);
+        assertTrue(FishCatalog.availableFor(false, true, false, false).size() >= 5);
+        assertTrue(FishCatalog.availableFor(false, true, true, true).size() >= 10);
+    }
+
+    @Test
+    void nightOnlyFishAreNotAvailableDuringTheDay() {
+        var daytime = FishCatalog.availableFor(false, true, true, false);
+        assertTrue(daytime.stream().noneMatch(FishProfile::nightOnly));
+    }
+
+    @Test
+    void catchItemsUseMoreThanOneVanillaFishAppearance() {
+        assertTrue(FishCatalog.createCatchStack(FishCatalog.find("sunny_darter").orElseThrow(), 0.5).is(net.minecraft.world.item.Items.COD));
+        assertTrue(FishCatalog.createCatchStack(FishCatalog.find("reed_pike").orElseThrow(), 1.5).is(net.minecraft.world.item.Items.SALMON));
+        assertTrue(FishCatalog.createCatchStack(FishCatalog.find("coral_glider").orElseThrow(), 2.5).is(net.minecraft.world.item.Items.TROPICAL_FISH));
     }
 
     @Test

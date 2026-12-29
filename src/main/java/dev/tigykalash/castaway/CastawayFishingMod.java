@@ -7,6 +7,7 @@ import dev.tigykalash.castaway.network.CastawayNetworking;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.ItemEvents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
@@ -24,28 +25,62 @@ public final class CastawayFishingMod implements ModInitializer {
         CastawayNetworking.initialize();
         ServerTickEvents.END_SERVER_TICK.register(FishingService::tick);
 
-        // Use the vanilla fishing-rod appearance until custom visual assets are approved.
+        // Let vanilla create and render its real bobber and fishing line.
+        // Our server-side session supplies the fish, bite timing and reel physics.
         ItemEvents.USE.register((level, player, hand) -> {
             if (!player.getItemInHand(hand).is(Items.FISHING_ROD)) {
                 return null;
             }
 
             if (level.isClientSide()) {
-                return InteractionResult.SUCCESS;
+                if (player.fishing != null && player.fishing.isRemoved()) {
+                    player.fishing = null;
+                }
+
+                // Existing visible bobber: let vanilla retrieve it on RMB.
+                if (player.fishing != null) {
+                    return null;
+                }
+
+                return FishingService.isAimingAtWater(player)
+                        ? null
+                        : InteractionResult.FAIL;
             }
 
             if (player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.sendSystemMessage(
-                        net.minecraft.network.chat.Component.literal(FishingService.useRod(serverPlayer))
-                );
+                // If the bobber is still out, a second RMB reels it in and cancels this attempt.
+                if (serverPlayer.fishing != null && !serverPlayer.fishing.isRemoved()) {
+                    if (FishingService.hasActiveSession(serverPlayer)) {
+                        String message = FishingService.cancelByRodUse(serverPlayer);
+                        serverPlayer.sendSystemMessage(Component.literal(message));
+                    }
+                    return null;
+                }
+
+                // A missing bobber means the old attempt is stale; clear it before recasting.
+                if (FishingService.hasActiveSession(serverPlayer)) {
+                    FishingService.cancelByRodUse(serverPlayer);
+                }
+
+                if (!FishingService.isAimingAtWater(serverPlayer)) {
+                    serverPlayer.sendSystemMessage(Component.literal(
+                            "Чтобы рыбачить, наведи прицел на воду и нажми ПКМ."
+                    ));
+                    return InteractionResult.FAIL;
+                }
+
+                String message = FishingService.cast(serverPlayer);
+                serverPlayer.sendSystemMessage(Component.literal(message));
             }
 
-            return InteractionResult.SUCCESS;
+            // Null intentionally passes the use event to FishingRodItem.use().
+            // Vanilla spawns the visible bobber and draws the fishing line for us.
+            return null;
         });
 
         LOGGER.info("Castaway Fishing initialized: {} fish profiles loaded.", FishCatalog.size());
-        LOGGER.info("Right-click vanilla fishing rod to cast; hold R to reel and F to ease the line.");
-        LOGGER.info("Visual models and textures are intentionally not bundled before owner approval.");
+        LOGGER.info("Aim at water and right-click to cast; hold R to reel and F to ease the line.");
+        LOGGER.info("Vanilla bobber/line rendering is enabled until custom visuals are approved.");
     }
 
     public static net.minecraft.resources.Identifier id(String path) {

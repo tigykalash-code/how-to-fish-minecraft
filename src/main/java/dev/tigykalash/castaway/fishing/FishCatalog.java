@@ -4,10 +4,14 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.clock.WorldClocks;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -22,25 +26,64 @@ public final class FishCatalog {
     }
 
     public static void registerDefaults() {
+        // River species
         registerIfMissing(new FishProfile(
                 "sunny_darter", "Sunny Darter", "fish.castaway_fishing.sunny_darter",
                 FishRarity.COMMON, FishHabitat.RIVER, false, 0.2, 1.4, 2, 0.25
         ));
         registerIfMissing(new FishProfile(
+                "silver_roach", "Silver Roach", "fish.castaway_fishing.silver_roach",
+                FishRarity.COMMON, FishHabitat.RIVER, false, 0.15, 1.1, 2, 0.18
+        ));
+        registerIfMissing(new FishProfile(
+                "reed_pike", "Reed Pike", "fish.castaway_fishing.reed_pike",
+                FishRarity.UNCOMMON, FishHabitat.RIVER, false, 0.7, 6.0, 6, 0.48
+        ));
+        registerIfMissing(new FishProfile(
+                "stone_catfish", "Stone Catfish", "fish.castaway_fishing.stone_catfish",
+                FishRarity.UNCOMMON, FishHabitat.RIVER, true, 1.0, 8.5, 8, 0.58
+        ));
+
+        // Fish that can be found in most ordinary waters
+        registerIfMissing(new FishProfile(
                 "blue_ribbon", "Blue Ribbon", "fish.castaway_fishing.blue_ribbon",
                 FishRarity.COMMON, FishHabitat.ANY, false, 0.4, 2.8, 3, 0.35
         ));
         registerIfMissing(new FishProfile(
-                "coral_glider", "Coral Glider", "fish.castaway_fishing.coral_glider",
-                FishRarity.UNCOMMON, FishHabitat.OCEAN, false, 0.8, 4.5, 6, 0.52
+                "cloud_minnow", "Cloud Minnow", "fish.castaway_fishing.cloud_minnow",
+                FishRarity.COMMON, FishHabitat.ANY, false, 0.1, 0.9, 2, 0.15
+        ));
+        registerIfMissing(new FishProfile(
+                "golden_koi", "Golden Koi", "fish.castaway_fishing.golden_koi",
+                FishRarity.RARE, FishHabitat.ANY, false, 1.0, 5.5, 14, 0.68
         ));
         registerIfMissing(new FishProfile(
                 "moonfin", "Moonfin", "fish.castaway_fishing.moonfin",
                 FishRarity.RARE, FishHabitat.ANY, true, 1.5, 8.0, 12, 0.72
         ));
+
+        // Ocean species
+        registerIfMissing(new FishProfile(
+                "coral_glider", "Coral Glider", "fish.castaway_fishing.coral_glider",
+                FishRarity.UNCOMMON, FishHabitat.OCEAN, false, 0.8, 4.5, 6, 0.52
+        ));
+        registerIfMissing(new FishProfile(
+                "tide_runner", "Tide Runner", "fish.castaway_fishing.tide_runner",
+                FishRarity.COMMON, FishHabitat.OCEAN, false, 0.5, 3.0, 4, 0.32
+        ));
+        registerIfMissing(new FishProfile(
+                "sunscale_tuna", "Sunscale Tuna", "fish.castaway_fishing.sunscale_tuna",
+                FishRarity.RARE, FishHabitat.OCEAN, false, 3.0, 18.0, 18, 0.82
+        ));
+
+        // Deep-ocean night species
         registerIfMissing(new FishProfile(
                 "glassfin", "Glassfin", "fish.castaway_fishing.glassfin",
                 FishRarity.EPIC, FishHabitat.DEEP_OCEAN, true, 2.0, 12.0, 20, 0.9
+        ));
+        registerIfMissing(new FishProfile(
+                "abyssal_lantern", "Abyssal Lantern", "fish.castaway_fishing.abyssal_lantern",
+                FishRarity.EPIC, FishHabitat.DEEP_OCEAN, true, 1.5, 10.0, 22, 0.94
         ));
     }
 
@@ -70,10 +113,9 @@ public final class FishCatalog {
     }
 
     /**
-     * Selects a catch from the player's current biome and local world time.
-     * The logical server performs this roll; clients cannot choose a fish.
+     * Returns every species available in the player's current biome and world time.
      */
-    public static Optional<FishProfile> selectFor(ServerPlayer player) {
+    public static List<FishProfile> availableFor(ServerPlayer player) {
         Holder<Biome> biome = player.level().getBiome(player.blockPosition());
         boolean river = biome.is(BiomeTags.IS_RIVER);
         boolean ocean = biome.is(BiomeTags.IS_OCEAN);
@@ -87,23 +129,54 @@ public final class FishCatalog {
         long timeOfDay = Math.floorMod(worldClockTicks, 24_000L);
         boolean night = timeOfDay >= 13_000L && timeOfDay <= 23_000L;
 
+        return availableFor(river, ocean, deepOcean, night);
+    }
+
+    /**
+     * Package-visible for deterministic catalog tests.
+     */
+    static List<FishProfile> availableFor(
+            boolean river,
+            boolean ocean,
+            boolean deepOcean,
+            boolean night
+    ) {
         List<FishProfile> available = PROFILES.values().stream()
                 .filter(profile -> !profile.nightOnly() || night)
                 .filter(profile -> switch (profile.habitat()) {
                     case ANY -> true;
                     case RIVER -> river;
-                    case OCEAN -> ocean;
+                    case OCEAN -> ocean || deepOcean;
                     case DEEP_OCEAN -> deepOcean;
                 })
+                .sorted(Comparator.comparing(FishProfile::id))
                 .toList();
 
-        // If a custom biome has no registered habitat yet, retain a basic catch
-        // option rather than making fishing impossible.
+        // A custom biome without a recognised habitat still has the general fish pool.
         if (available.isEmpty()) {
             available = PROFILES.values().stream()
                     .filter(profile -> profile.habitat() == FishHabitat.ANY)
                     .filter(profile -> !profile.nightOnly() || night)
+                    .sorted(Comparator.comparing(FishProfile::id))
                     .toList();
+        }
+
+        return available;
+    }
+
+    /**
+     * Selects from the current habitat pool. The previous catch is avoided
+     * when other species are available, making variety visible during testing.
+     */
+    public static Optional<FishProfile> selectFor(ServerPlayer player, String avoidFishId) {
+        List<FishProfile> available = availableFor(player);
+        if (available.size() > 1 && avoidFishId != null) {
+            List<FishProfile> alternatives = available.stream()
+                    .filter(profile -> !profile.id().equals(avoidFishId))
+                    .toList();
+            if (!alternatives.isEmpty()) {
+                available = alternatives;
+            }
         }
 
         if (available.isEmpty()) {
@@ -125,6 +198,25 @@ public final class FishCatalog {
 
     public static String formatCatchName(FishProfile profile, double weightKg) {
         return profile.displayName() + " — " + String.format(Locale.ROOT, "%.2f", weightKg) + " kg";
+    }
+
+    /**
+     * Uses three distinct vanilla fish appearances as temporary placeholders.
+     * Each catch still has a unique species name and weight.
+     */
+    public static ItemStack createCatchStack(FishProfile profile, double weightKg) {
+        Item item = switch (profile.id()) {
+            case "blue_ribbon", "reed_pike", "stone_catfish", "tide_runner" -> Items.SALMON;
+            case "coral_glider", "golden_koi", "glassfin", "abyssal_lantern" -> Items.TROPICAL_FISH;
+            default -> Items.COD;
+        };
+
+        ItemStack stack = new ItemStack(item);
+        stack.set(
+                net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal(formatCatchName(profile, weightKg))
+        );
+        return stack;
     }
 
     public static Optional<CaughtFish> parseCatchName(String itemName) {
