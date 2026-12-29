@@ -109,14 +109,14 @@ public final class CastawayCommands {
                         ))
                         .then(Commands.literal("map").executes(context ->
                                 execute(context.getSource(),
-                                        "Castaway Archipelago — морские маршруты от гавани (X/Z):\\n"
-                                                + "Harbour Island: 0, 0 — старт и торговец.\\n"
-                                                + "Riverwood: -38, 8 — зелёные буи, берёзовая роща.\\n"
-                                                + "Coral Shelf: 38, 8 — голубые буи, коралловая отмель.\\n"
-                                                + "Deepwatch: 0, 42 — синие буи, глубоководная башня.\\n"
-                                                + "Lighthouse Isle: 0, -70 — красные буи, маяк.\\n"
-                                                + "Shipwreck Cove: -66, -45 — фиолетовые буи, затонувший корабль.\\n"
-                                                + "Mangrove Delta: 66, -45 — лаймовые буи, мангры.\\n"
+                                        "Castaway Archipelago — морские маршруты от гавани (X/Z):\n"
+                                                + "Harbour Island: 0, 0 — старт и торговец.\n"
+                                                + "Riverwood: -38, 8 — зелёные буи, берёзовая роща.\n"
+                                                + "Coral Shelf: 38, 8 — голубые буи, коралловая отмель.\n"
+                                                + "Deepwatch: 0, 42 — синие буи, глубоководная башня.\n"
+                                                + "Lighthouse Isle: 0, -70 — красные буи, маяк.\n"
+                                                + "Shipwreck Cove: -66, -45 — фиолетовые буи, затонувший корабль.\n"
+                                                + "Mangrove Delta: 66, -45 — лаймовые буи, мангры.\n"
                                                 + "Координаты указаны относительно гавани. Возьми лодку на причале и следуй за буями."
                                 )
                         ))
