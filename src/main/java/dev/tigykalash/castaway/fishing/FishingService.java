@@ -89,7 +89,7 @@ public final class FishingService {
         BlockPos waterPos = aimedWaterBlock(player).orElse(player.blockPosition());
         FishingSpot spot = FishingSpot.detect(player, waterPos);
         Optional<FishProfile> selectedFish = FishCatalog.selectFor(
-                player, LAST_CAUGHT_FISH.get(playerId), bait, spot
+                player, LAST_CAUGHT_FISH.get(playerId), bait, spot, waterPos
         );
         if (selectedFish.isEmpty()) {
             return "В этом водоёме сейчас не находится подходящей рыбы.";
@@ -151,7 +151,9 @@ public final class FishingService {
     }
 
     public static String pool(ServerPlayer player) {
-        var available = FishCatalog.availableFor(player);
+        Optional<BlockPos> target = aimedWaterBlock(player);
+        var available = target.map(pos -> FishCatalog.availableFor(player, pos))
+                .orElseGet(() -> FishCatalog.availableFor(player));
         if (available.isEmpty()) {
             return "В этом водоёме сейчас нет подходящих рыб.";
         }

@@ -120,7 +120,11 @@ public final class FishCatalog {
      * Returns every species available in the player's current biome and world time.
      */
     public static List<FishProfile> availableFor(ServerPlayer player) {
-        Holder<Biome> biome = player.level().getBiome(player.blockPosition());
+        return availableFor(player, player.blockPosition());
+    }
+
+    public static List<FishProfile> availableFor(ServerPlayer player, net.minecraft.core.BlockPos waterPos) {
+        Holder<Biome> biome = player.level().getBiome(waterPos);
         boolean river = biome.is(BiomeTags.IS_RIVER);
         boolean ocean = biome.is(BiomeTags.IS_OCEAN);
         boolean deepOcean = biome.is(BiomeTags.IS_DEEP_OCEAN);
@@ -182,7 +186,13 @@ public final class FishCatalog {
 
     public static Optional<FishProfile> selectFor(ServerPlayer player, String avoidFishId,
                                                    BaitKind bait, FishingSpot spot) {
-        List<FishProfile> available = availableFor(player);
+        return selectFor(player, avoidFishId, bait, spot, player.blockPosition());
+    }
+
+    public static Optional<FishProfile> selectFor(ServerPlayer player, String avoidFishId,
+                                                   BaitKind bait, FishingSpot spot,
+                                                   net.minecraft.core.BlockPos waterPos) {
+        List<FishProfile> available = availableFor(player, waterPos);
         if (bait != BaitKind.NONE) {
             List<FishProfile> attracted = available.stream().filter(bait::attracts).toList();
             if (!attracted.isEmpty()) available = attracted;
