@@ -208,11 +208,25 @@ public final class FishCatalog {
      * Uses three distinct vanilla fish appearances as temporary placeholders.
      * Each catch still has a unique species name and weight.
      */
+    public enum CatchVisual {
+        COD,
+        SALMON,
+        TROPICAL_FISH
+    }
+
+    public static CatchVisual catchVisualFor(FishProfile profile) {
+        return switch (profile.id()) {
+            case "blue_ribbon", "reed_pike", "stone_catfish", "tide_runner" -> CatchVisual.SALMON;
+            case "coral_glider", "golden_koi", "glassfin", "abyssal_lantern", "starry_eel" -> CatchVisual.TROPICAL_FISH;
+            default -> CatchVisual.COD;
+        };
+    }
+
     public static ItemStack createCatchStack(FishProfile profile, double weightKg) {
-        Item item = switch (profile.id()) {
-            case "blue_ribbon", "reed_pike", "stone_catfish", "tide_runner" -> Items.SALMON;
-            case "coral_glider", "golden_koi", "glassfin", "abyssal_lantern", "starry_eel" -> Items.TROPICAL_FISH;
-            default -> Items.COD;
+        Item item = switch (catchVisualFor(profile)) {
+            case COD -> Items.COD;
+            case SALMON -> Items.SALMON;
+            case TROPICAL_FISH -> Items.TROPICAL_FISH;
         };
 
         ItemStack stack = new ItemStack(item);

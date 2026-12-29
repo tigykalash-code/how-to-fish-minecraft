@@ -124,10 +124,19 @@ class FishingSessionTest {
     }
 
     @Test
-    void catchItemsUseMoreThanOneVanillaFishAppearance() {
-        assertTrue(FishCatalog.createCatchStack(FishCatalog.find("sunny_darter").orElseThrow(), 0.5).is(net.minecraft.world.item.Items.COD));
-        assertTrue(FishCatalog.createCatchStack(FishCatalog.find("reed_pike").orElseThrow(), 1.5).is(net.minecraft.world.item.Items.SALMON));
-        assertTrue(FishCatalog.createCatchStack(FishCatalog.find("coral_glider").orElseThrow(), 2.5).is(net.minecraft.world.item.Items.TROPICAL_FISH));
+    void fishSpeciesUseDifferentTemporaryVisualVariants() {
+        assertEquals(
+                FishCatalog.CatchVisual.COD,
+                FishCatalog.catchVisualFor(FishCatalog.find("sunny_darter").orElseThrow())
+        );
+        assertEquals(
+                FishCatalog.CatchVisual.SALMON,
+                FishCatalog.catchVisualFor(FishCatalog.find("reed_pike").orElseThrow())
+        );
+        assertEquals(
+                FishCatalog.CatchVisual.TROPICAL_FISH,
+                FishCatalog.catchVisualFor(FishCatalog.find("coral_glider").orElseThrow())
+        );
     }
 
     @Test
