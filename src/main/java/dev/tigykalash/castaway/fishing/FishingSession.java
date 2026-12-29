@@ -74,15 +74,23 @@ public final class FishingSession {
     }
 
     public State applyReelInput(double reelingPower, double fishResistance) {
+        return applyReelInput(reelingPower, fishResistance, 1.0);
+    }
+
+    /**
+     * @param lineStrengthMultiplier lower values reduce tension gained from fish surges
+     */
+    public State applyReelInput(double reelingPower, double fishResistance, double lineStrengthMultiplier) {
         requireState(State.REELING);
         requireUnitInterval(reelingPower, "reelingPower");
         requireUnitInterval(fishResistance, "fishResistance");
+        requireUnitInterval(lineStrengthMultiplier, "lineStrengthMultiplier");
 
         double effectiveResistance = clamp(fishResistance * fish.pullStrength(), 0.0, 1.0);
         double tensionChange = (
                 reelingPower * (0.55 + effectiveResistance)
                         - (1.0 - reelingPower) * 0.25
-        ) * 4.0;
+        ) * 4.0 * lineStrengthMultiplier;
 
         lineTension = clamp(lineTension + tensionChange, 0.0, 100.0);
 

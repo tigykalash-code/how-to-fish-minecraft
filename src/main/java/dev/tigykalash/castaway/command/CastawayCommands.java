@@ -2,6 +2,8 @@ package dev.tigykalash.castaway.command;
 
 import com.mojang.brigadier.Command;
 import dev.tigykalash.castaway.fishing.FishingService;
+import dev.tigykalash.castaway.progress.FishingProgressService;
+import dev.tigykalash.castaway.progress.UpgradeKind;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -37,10 +39,33 @@ public final class CastawayCommands {
                                         execute(context.getSource(), FishingService.sell(context.getSource().getPlayerOrException()))
                                 ))
                         )
+                        .then(Commands.literal("journal").executes(context ->
+                                execute(context.getSource(), FishingProgressService.journal(context.getSource().getPlayerOrException()))
+                        ))
+                        .then(Commands.literal("upgrades").executes(context ->
+                                execute(context.getSource(), FishingProgressService.upgrades(context.getSource().getPlayerOrException()))
+                        ))
+                        .then(Commands.literal("upgrade")
+                                .then(Commands.literal("rod").executes(context ->
+                                        execute(context.getSource(), FishingProgressService.upgrade(
+                                                context.getSource().getPlayerOrException(), UpgradeKind.ROD
+                                        ))
+                                ))
+                                .then(Commands.literal("reel").executes(context ->
+                                        execute(context.getSource(), FishingProgressService.upgrade(
+                                                context.getSource().getPlayerOrException(), UpgradeKind.REEL
+                                        ))
+                                ))
+                                .then(Commands.literal("line").executes(context ->
+                                        execute(context.getSource(), FishingProgressService.upgrade(
+                                                context.getSource().getPlayerOrException(), UpgradeKind.LINE
+                                        ))
+                                ))
+                        )
                         .executes(context -> {
                             context.getSource().sendSuccess(
                                     () -> Component.literal(
-                                            "Castaway Fishing: rod RMB on water; R reel; F slack; /castaway fish pool, status, sell"
+                                            "Castaway Fishing: /castaway fish pool, status, sell; /castaway journal; /castaway upgrades"
                                     ),
                                     false
                             );

@@ -1,70 +1,65 @@
 # Castaway Fishing — Minecraft Fabric 26.3
 
-A cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric, inspired by the broad gameplay loop of *How to Fish*.
+Cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric, inspired by the broad gameplay loop of *How to Fish*.
 
 ## Project principles
 
-- Keep the fishing, collection, trading, co-op and exploration loop central.
-- Use original project code and newly created assets; no extracted original-game files.
-- The logical server owns catch rolls, bite timers, line tension, rewards and player progress.
-- Support singleplayer, LAN and dedicated multiplayer servers.
-- Deliver a hybrid world: a separate adventure-map archive plus a future in-mod world-start option.
-- **Visual approval rule:** every custom model and texture is presented as a preview first. Nothing visual is added to the mod until the project owner approves it.
+- The logical server owns catches, bite timers, line tension, rewards and player progress.
+- Singleplayer, LAN and dedicated multiplayer are supported by the same server-authoritative loop.
+- Hybrid adventure map: separate world archive plus planned in-mod world creation.
+- All original 3D models and textures are shown as previews first. Nothing visual is integrated until the project owner approves it.
+- No extracted source-game assets are included.
 
-## Current technical setup
+## Current features
 
-- Minecraft Java: 26.3
-- Fabric Loader: 0.20.1
-- Fabric API: 0.170.0+26.3
-- Java: 25
-- Loom: 1.20-SNAPSHOT
-- Gradle: 9.9.4
+### Fishing
+- Right-click a fishing rod while aiming at a water surface to cast.
+- The vanilla bobber and line remain visible as temporary placeholders.
+- Hold **R** to reel; hold **F** to ease the line.
+- The server simulates the fish's resistance, line tension and stamina.
+- The previous species is avoided when other fish are available in the current habitat.
 
-## Fishing prototype
+### Fish catalog
+- 14 original fish profiles.
+- River, ocean and deep-ocean habitats.
+- Night-only fish.
+- Measured catch weights and weight-based sale prices.
+- Different temporary vanilla fish item appearances.
+- `/castaway fish pool` lists species available in the current location and time.
 
-### Controls
-1. Hold a fishing rod and aim directly at a water surface.
-2. Right-click to cast. The vanilla bobber and line are now allowed to render.
-3. Wait for the bite message.
-4. Hold **R** to reel in and **F** to ease the line.
-5. The action bar displays readable progress bars for line tension and fish fatigue.
-6. Catching or losing the fish removes the bobber cleanly.
+### Persistent player progression
+Player journal and equipment levels are stored on the player via Fabric's persistent data attachments and are copied on death.
 
-A second right-click pulls the line back and cancels the current attempt. The vanilla fishing bobber is a temporary visual stand-in until custom models are approved.
+Commands:
+- `/castaway journal` — lifetime catch count, discovered species, biggest fish, most caught species and lifetime earnings.
+- `/castaway upgrades` — show equipment levels and next prices.
+- `/castaway upgrade rod` — buy a rod upgrade (faster bite timer).
+- `/castaway upgrade reel` — buy a reel upgrade (stronger fish fatigue per pull).
+- `/castaway upgrade line` — buy a line upgrade (less tension gained from fish surges).
 
-### Fish diversity
-The catalog now contains 14 species. River, ocean and deep-ocean pools differ, night-only species are restricted to night, and the previous catch is avoided when alternatives exist. Catches use three temporary vanilla item appearances (cod, salmon and tropical fish), with species name and measured weight on each item.
+Each upgrade has three levels. Purchases cost emeralds, and the effects are applied to the server-side fishing simulation.
 
-Use `/castaway fish pool` to list the species available in the current biome and time of day.
-
-### Commands
-- `/castaway` — show help.
-- `/castaway fish cast` — command-based test cast.
-- `/castaway fish status` — inspect the session.
-- `/castaway fish pool` — list fish available here and now.
-- `/castaway fish reel` — advance the command-based fallback simulation.
-- `/castaway fish slack` — ease the line via command.
-- `/castaway fish cancel` — end the current attempt.
-- `/castaway fish sell` — sell caught fish for emeralds.
+### Other commands
+- `/castaway fish status`
+- `/castaway fish sell`
+- `/castaway fish cancel`
+- `/castaway fish reel` and `/castaway fish slack` for command-based fallback testing.
 
 ## Build
-
 Requires JDK 25 and Gradle 9.9.4:
 
 ```bash
 gradle clean test build
 ```
 
-GitHub Actions builds and tests on every push to `main`, then uploads the remapped JAR as a workflow artifact.
+GitHub Actions builds and tests each push to `main`, then uploads the remapped JAR as a workflow artifact.
 
 ## Roadmap
-
-1. Add bait, rod upgrades, fish-specific behavior and catch feedback.
-2. Add a persistent player wallet, fish journal and quest board.
-3. Add traders, boat handling, island routes and cooperative challenges.
-4. Build the curated adventure map and exportable world ZIP.
-5. Replace placeholders only after the owner approves model and texture previews.
+1. Add bait types and fish-specific behavior.
+2. Create preview sheets for all fish, equipment, boats, NPCs and island environment assets.
+3. Integrate only models/textures approved by the project owner.
+4. Add real traders, boat handling, island routes and cooperative challenges.
+5. Build and export the hybrid adventure map.
 
 ## Assets and rights
-
-All code and planned assets are original to this project. Do not add extracted assets from the source game or files without distribution permission.
+All code and planned assets are original to this project. Do not add extracted game assets or files without distribution permission.

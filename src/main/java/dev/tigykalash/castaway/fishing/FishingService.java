@@ -15,6 +15,8 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import dev.tigykalash.castaway.progress.FishingProgress;
+import dev.tigykalash.castaway.progress.FishingProgressService;
 
 import java.util.Map;
 import java.util.Optional;
@@ -75,7 +77,9 @@ public final class FishingService {
         }
 
         FishProfile fish = selectedFish.get();
-        int biteDelay = ThreadLocalRandom.current().nextInt(100, 181);
+        FishingProgress progress = FishingProgressService.get(player);
+        int rawBiteDelay = ThreadLocalRandom.current().nextInt(100, 181);
+        int biteDelay = Math.max(40, (int) Math.round(rawBiteDelay * Math.pow(0.88, progress.rodLevel())));
         ACTIVE_SESSIONS.put(playerId, new FishingSession(fish, biteDelay));
         CONTROLS.put(playerId, NO_INPUT);
 
@@ -219,6 +223,7 @@ public final class FishingService {
                 new ItemStack(Items.EMERALD, emeraldReward),
                 Prediction.SERVER_ONLY
         );
+        FishingProgressService.recordEarnings(player, emeraldReward);
         return "Продано рыб: " + fishCount + ". Получено изумрудов: " + emeraldReward + ".";
     }
 
@@ -267,7 +272,10 @@ public final class FishingService {
                     session.easeLine(0.9);
                 } else if (controls.reeling()) {
                     double resistance = fishResistance(server.getTickCount(), playerId);
-                    session.applyReelInput(0.72, resistance);
+                    FishingProgress progress = FishingProgressService.get(player);
+                    double reelPower = 0.62 + progress.reelLevel() * 0.08;
+                    double lineStrength = Math.max(0.55, 1.0 - progress.lineLevel() * 0.15);
+                    session.applyReelInput(reelPower, resistance, lineStrength);
                 }
 
                 if (session.state() == FishingSession.State.LANDED
@@ -328,6 +336,7 @@ public final class FishingService {
             case LANDED -> {
                 ItemStack catchStack = FishCatalog.createCatchStack(session.fish(), session.catchWeightKg());
                 player.getInventory().placeItemBackInInventory(catchStack, Prediction.SERVER_ONLY);
+                FishingProgressService.recordCatch(player, session.fish(), session.catchWeightKg());
                 LAST_CAUGHT_FISH.put(player.getUUID(), session.fish().id());
                 ACTIVE_SESSIONS.remove(player.getUUID());
                 CONTROLS.remove(player.getUUID());
