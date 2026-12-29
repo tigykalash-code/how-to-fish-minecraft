@@ -1,9 +1,11 @@
 package dev.tigykalash.castaway.fishing;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.clock.WorldClocks;
 
 import java.util.Collection;
 import java.util.List;
@@ -77,7 +79,12 @@ public final class FishCatalog {
         boolean ocean = biome.is(BiomeTags.IS_OCEAN);
         boolean deepOcean = biome.is(BiomeTags.IS_DEEP_OCEAN);
 
-        long timeOfDay = Math.floorMod(player.level().getDayTime(), 24_000L);
+        long worldClockTicks = player.level().clockManager().getInstance(
+                player.level().registryAccess()
+                        .lookupOrThrow(Registries.WORLD_CLOCK)
+                        .getOrThrow(WorldClocks.OVERWORLD)
+        ).totalTicks();
+        long timeOfDay = Math.floorMod(worldClockTicks, 24_000L);
         boolean night = timeOfDay >= 13_000L && timeOfDay <= 23_000L;
 
         List<FishProfile> available = PROFILES.values().stream()
