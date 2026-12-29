@@ -29,6 +29,7 @@ Cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric, i
 - Aim at a water surface and use `/castaway fish spot` to identify the hotspot. River shallows, river pools, coral shelves, open ocean, deep trenches, lake edges and quiet pools favor different fish species. Hotspots shift selection odds and bite timing, but do not completely block other fish in the valid biome pool.
 - Weather and time affect fishing conditions at the targeted water block: rain speeds up bites and favors a few active species, thunderstorms favor strong-water fish, and nighttime/twilight change the odds of selected species. These are probability and timing modifiers, not hard restrictions beyond the existing night-only fish rules. Check `/castaway fish spot` for the current conditions.
 - Optional bait is held in the offhand and consumed on cast: wheat seeds attract river/general fish, glow berries attract night-only fish, and kelp attracts ocean/deep-ocean fish. Bait shortens bite wait and stacks with the rod upgrade.
+- `/castaway shop` opens the command-based fishing supply catalog. Buy bait in bundles with `/castaway shop buy river_seeds`, `/castaway shop buy night_berries 2`, or `/castaway shop buy ocean_kelp`. Purchases are checked and charged by the logical server.
 
 ### Persistent player progression
 Player journal and equipment levels are stored on the player via Fabric's persistent data attachments and are copied on death.
@@ -76,7 +77,7 @@ gradle clean test build
 GitHub Actions builds and tests each push to `main`, then uploads the remapped JAR as a workflow artifact.
 
 ## Roadmap
-1. Add location-based events, environmental fishing records and contracts.
+1. Connect the command-backed supply shop to physical island traders and graphical trading screens in the adventure map.
 2. Create preview sheets for all fish, equipment, boats, NPCs and island environment assets.
 3. Integrate only models/textures approved by the project owner.
 4. Add real traders, boat handling, island routes and cooperative challenges.

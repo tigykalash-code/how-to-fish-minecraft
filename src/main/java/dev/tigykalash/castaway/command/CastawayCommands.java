@@ -6,6 +6,8 @@ import dev.tigykalash.castaway.fishing.FishingService;
 import dev.tigykalash.castaway.progress.FishingProgressService;
 import dev.tigykalash.castaway.progress.UpgradeKind;
 import dev.tigykalash.castaway.quest.QuestService;
+import dev.tigykalash.castaway.shop.FishingShopService;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -43,6 +45,25 @@ public final class CastawayCommands {
                                 .then(Commands.literal("sell").executes(context ->
                                         execute(context.getSource(), FishingService.sell(context.getSource().getPlayerOrException()))
                                 ))
+                        )
+                        .then(Commands.literal("shop")
+                                .executes(context -> execute(context.getSource(),
+                                        FishingShopService.catalog(context.getSource().getPlayerOrException())))
+                                .then(Commands.literal("buy")
+                                        .then(Commands.argument("id", StringArgumentType.word())
+                                                .executes(context -> execute(context.getSource(),
+                                                        FishingShopService.buyBait(
+                                                                context.getSource().getPlayerOrException(),
+                                                                StringArgumentType.getString(context, "id"), 1)))
+                                                .then(Commands.argument("bundles", IntegerArgumentType.integer(1, 8))
+                                                        .executes(context -> execute(context.getSource(),
+                                                                FishingShopService.buyBait(
+                                                                        context.getSource().getPlayerOrException(),
+                                                                        StringArgumentType.getString(context, "id"),
+                                                                        IntegerArgumentType.getInteger(context, "bundles"))))
+                                                )
+                                        )
+                                )
                         )
                         .then(Commands.literal("journal").executes(context ->
                                 execute(context.getSource(), FishingProgressService.journal(context.getSource().getPlayerOrException()))
@@ -116,7 +137,7 @@ public final class CastawayCommands {
                         .executes(context -> {
                             context.getSource().sendSuccess(
                                     () -> Component.literal(
-                                            "Castaway Fishing: /castaway fish pool, status, sell; /castaway journal; "
+                                            "Castaway Fishing: /castaway shop; /castaway fish pool, status, sell; /castaway journal; "
                                                     + "/castaway rods, /castaway reels, /castaway lines; /castaway upgrades; /castaway quests"
                                     ),
                                     false

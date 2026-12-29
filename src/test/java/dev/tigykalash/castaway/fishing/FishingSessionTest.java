@@ -93,6 +93,18 @@ class FishingSessionTest {
     }
 
     @Test
+    void baitCatalogHasStableShopIdsAndPackPrices() {
+        assertEquals(BaitKind.RIVER_SEEDS, BaitKind.find("river_seeds").orElseThrow());
+        assertEquals(BaitKind.NIGHT_BERRIES, BaitKind.find("night_berries").orElseThrow());
+        assertEquals(BaitKind.OCEAN_KELP, BaitKind.find("ocean_kelp").orElseThrow());
+        assertEquals(8, BaitKind.RIVER_SEEDS.packSize());
+        assertEquals(3, BaitKind.RIVER_SEEDS.packPrice());
+        assertEquals(4, BaitKind.NIGHT_BERRIES.packSize());
+        assertEquals(5, BaitKind.NIGHT_BERRIES.packPrice());
+        assertTrue(BaitKind.find("not_a_bait").isEmpty());
+    }
+
+    @Test
     void formattedCatchNameCanBeReadForSale() {
         FishProfile fish = testFish(0.4);
         FishCatalog.register(fish);
