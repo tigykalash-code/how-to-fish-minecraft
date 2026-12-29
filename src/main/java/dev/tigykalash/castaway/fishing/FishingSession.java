@@ -1,6 +1,7 @@
 package dev.tigykalash.castaway.fishing;
 
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Server-owned fishing state machine.
@@ -18,14 +19,12 @@ public final class FishingSession {
     }
 
     private final FishProfile fish;
+    private final double catchWeightKg;
     private State state = State.WAITING_FOR_BITE;
     private double lineTension;
     private double fishStamina = 100.0;
     private int biteTicksRemaining;
 
-    /**
-     * Creates a session for tests or for a bite that is triggered externally.
-     */
     public FishingSession(FishProfile fish) {
         this(fish, -1);
     }
@@ -39,6 +38,9 @@ public final class FishingSession {
             throw new IllegalArgumentException("biteDelayTicks must be -1 or greater.");
         }
         this.biteTicksRemaining = biteDelayTicks;
+        this.catchWeightKg = fish.minWeightKg() == fish.maxWeightKg()
+                ? fish.minWeightKg()
+                : ThreadLocalRandom.current().nextDouble(fish.minWeightKg(), fish.maxWeightKg());
     }
 
     public void onBite() {
@@ -47,11 +49,6 @@ public final class FishingSession {
         biteTicksRemaining = 0;
     }
 
-    /**
-     * Advances the waiting timer by one authoritative server tick.
-     *
-     * @return true exactly once, when the fish bites
-     */
     public boolean tickWaitingForBite() {
         if (state != State.WAITING_FOR_BITE || biteTicksRemaining < 0) {
             return false;
@@ -74,13 +71,6 @@ public final class FishingSession {
         state = State.REELING;
     }
 
-    /**
-     * Applies one simulation tick of reeling input.
-     *
-     * @param reelingPower player input in the range 0..1
-     * @param fishResistance current resistance in the range 0..1
-     * @return the updated session state
-     */
     public State applyReelInput(double reelingPower, double fishResistance) {
         requireState(State.REELING);
         requireUnitInterval(reelingPower, "reelingPower");
@@ -106,9 +96,6 @@ public final class FishingSession {
         return state;
     }
 
-    /**
-     * Gives the line some slack, reducing tension while allowing the fish to recover slightly.
-     */
     public void easeLine(double amount) {
         requireState(State.REELING);
         if (!Double.isFinite(amount) || amount < 0.0) {
@@ -121,6 +108,10 @@ public final class FishingSession {
 
     public FishProfile fish() {
         return fish;
+    }
+
+    public double catchWeightKg() {
+        return catchWeightKg;
     }
 
     public State state() {

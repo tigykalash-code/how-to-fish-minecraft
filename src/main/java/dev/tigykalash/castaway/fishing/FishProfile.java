@@ -7,6 +7,8 @@ public record FishProfile(
         String displayName,
         String translationKey,
         FishRarity rarity,
+        FishHabitat habitat,
+        boolean nightOnly,
         double minWeightKg,
         double maxWeightKg,
         int baseSellPrice,
@@ -17,6 +19,7 @@ public record FishProfile(
         Objects.requireNonNull(displayName, "displayName");
         Objects.requireNonNull(translationKey, "translationKey");
         Objects.requireNonNull(rarity, "rarity");
+        Objects.requireNonNull(habitat, "habitat");
 
         if (!id.matches("[a-z0-9_]+")) {
             throw new IllegalArgumentException("Fish id must contain only lowercase letters, digits, and underscores.");
@@ -34,5 +37,13 @@ public record FishProfile(
         if (!Double.isFinite(pullStrength) || pullStrength < 0.0 || pullStrength > 1.0) {
             throw new IllegalArgumentException("Pull strength must be between 0 and 1.");
         }
+    }
+
+    public int sellPriceForWeight(double weightKg) {
+        if (!Double.isFinite(weightKg) || weightKg < minWeightKg || weightKg > maxWeightKg) {
+            throw new IllegalArgumentException("Weight is outside this fish's valid range.");
+        }
+
+        return Math.max(1, baseSellPrice + (int) Math.floor(weightKg));
     }
 }

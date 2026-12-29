@@ -30,17 +30,17 @@ public final class FishingService {
             return "У тебя уже есть активная рыбалка. Используй /castaway fish status.";
         }
 
-        var profiles = FishCatalog.all().stream().toList();
-        if (profiles.isEmpty()) {
-            return "Каталог рыб пока пуст.";
+        Optional<FishProfile> selectedFish = FishCatalog.selectFor(player);
+        if (selectedFish.isEmpty()) {
+            return "В этом водоёме сейчас не находится подходящей рыбы.";
         }
 
-        FishProfile fish = profiles.get(ThreadLocalRandom.current().nextInt(profiles.size()));
+        FishProfile fish = selectedFish.get();
         int biteDelay = ThreadLocalRandom.current().nextInt(100, 181);
         ACTIVE_SESSIONS.put(player.getUUID(), new FishingSession(fish, biteDelay));
         CONTROLS.put(player.getUUID(), NO_INPUT);
 
-        return "Заброс! Следи за водой и жди поклёвки.";
+        return "Заброс! Следи за водой и жди поклёвки. Место ловли и время суток влияют на вид рыбы.";
     }
 
     /**
@@ -155,14 +155,14 @@ public final class FishingService {
                 continue;
             }
 
-            Optional<FishProfile> profile = FishCatalog.findByDisplayName(customName.getString());
-            if (profile.isEmpty()) {
+            Optional<FishCatalog.CaughtFish> caughtFish = FishCatalog.parseCatchName(customName.getString());
+            if (caughtFish.isEmpty()) {
                 continue;
             }
 
             int count = stack.getCount();
             fishCount += count;
-            emeraldReward += count * profile.get().baseSellPrice();
+            emeraldReward += count * caughtFish.get().sellPrice();
             stack.shrink(count);
         }
 
@@ -255,12 +255,19 @@ public final class FishingService {
         switch (session.state()) {
             case LANDED -> {
                 ItemStack catchStack = new ItemStack(Items.COD);
-                catchStack.set(DataComponents.CUSTOM_NAME, Component.literal(session.fish().displayName()));
+                catchStack.set(
+                        DataComponents.CUSTOM_NAME,
+                        Component.literal(FishCatalog.formatCatchName(session.fish(), session.catchWeightKg()))
+                );
                 player.getInventory().placeItemBackInInventory(catchStack, Prediction.SERVER_ONLY);
                 ACTIVE_SESSIONS.remove(player.getUUID());
-                return "Поймана рыба: " + session.fish().displayName()
-                        + " (" + session.fish().rarity().name().toLowerCase(java.util.Locale.ROOT)
-                        + "). Продать улов: /castaway fish sell.";
+                return String.format(
+                        java.util.Locale.ROOT,
+                        "Поймана %s (%.2f кг, %s). Продать улов: /castaway fish sell.",
+                        session.fish().displayName(),
+                        session.catchWeightKg(),
+                        session.fish().rarity().name().toLowerCase(java.util.Locale.ROOT)
+                );
             }
             case ESCAPED -> {
                 ACTIVE_SESSIONS.remove(player.getUUID());

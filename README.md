@@ -22,19 +22,26 @@ A cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric,
 
 ## Playable fishing prototype
 
-The mod registers five original fish profiles and a server-authoritative fishing loop.
+The mod currently registers five original fish profiles and a server-authoritative fishing loop.
 
 ### Controls
 
 1. Hold a vanilla fishing rod and right-click to cast.
-2. Wait for the bite message.
-3. Hold **R** to reel in.
-4. Hold **F** to ease the line when tension rises.
-5. The server simulates fish resistance, line tension and stamina and awards the catch when the fish is exhausted.
+2. Fish selection depends on the biome and time of day:
+   - Sunny Darter prefers rivers.
+   - Coral Glider appears in oceans.
+   - Glassfin is reserved for deep oceans at night.
+   - Moonfin is a night catch.
+   - Blue Ribbon can be found in most waters.
+3. Wait for the bite message.
+4. Hold **R** to reel in.
+5. Hold **F** to ease the line when tension rises.
+6. Fish have individual pull strengths and randomly generated weights.
+7. Catch weight contributes to sale value; the displayed catch name includes its measured weight.
 
-The HUD action bar displays bite countdown, line tension and fish stamina. Each player has a separate server-owned session, so players can fish at the same time on a multiplayer server.
+The action bar displays bite countdown, line tension and fish stamina. Each player has a separate server-owned session, so multiple players can fish at the same time.
 
-The vanilla fishing rod is used as a temporary visual stand-in. Caught fish are named vanilla cod items and can be sold with `/castaway fish sell`. No custom model, texture or custom item model has been added yet.
+The vanilla fishing rod and named vanilla cod are temporary visual stand-ins. No custom 3D model or texture has been added pending owner approval.
 
 ### Commands
 
@@ -58,11 +65,11 @@ GitHub Actions builds and tests on every push to `main`, then uploads the remapp
 
 ## Roadmap
 
-1. Add proper fish items, weight variants, habitats, bait and rod upgrades.
+1. Add bait, rod upgrades, fish habitats and visual catch feedback.
 2. Add a persistent player wallet, fish journal and quest board.
 3. Add traders, boat handling, island routes and cooperative challenges.
 4. Build the curated adventure map and exportable world ZIP.
-5. Replace placeholder visuals only after the owner approves the model and texture previews.
+5. Replace placeholder visuals only after the owner approves model and texture previews.
 
 ## Assets and rights
 

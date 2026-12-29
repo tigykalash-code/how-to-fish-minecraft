@@ -1,5 +1,6 @@
 package dev.tigykalash.castaway.fishing;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,11 +14,18 @@ class FishingSessionTest {
                 "Test Fish",
                 "fish.castaway_fishing.test_fish",
                 FishRarity.COMMON,
+                FishHabitat.ANY,
+                false,
                 0.2,
                 2.0,
                 5,
                 pullStrength
         );
+    }
+
+    @BeforeEach
+    void registerTestCatalog() {
+        FishCatalog.registerDefaults();
     }
 
     @Test
@@ -79,10 +87,38 @@ class FishingSessionTest {
     }
 
     @Test
+    void catchWeightStaysWithinFishRange() {
+        FishProfile fish = testFish(0.4);
+        for (int attempt = 0; attempt < 50; attempt++) {
+            double weight = new FishingSession(fish).catchWeightKg();
+            assertTrue(weight >= fish.minWeightKg());
+            assertTrue(weight <= fish.maxWeightKg());
+        }
+    }
+
+    @Test
+    void formattedCatchNameCanBeReadForSale() {
+        FishProfile fish = testFish(0.4);
+        String itemName = FishCatalog.formatCatchName(fish, 1.25);
+
+        FishCatalog.CaughtFish caughtFish = FishCatalog.parseCatchName(itemName).orElseThrow();
+
+        assertEquals("test_fish", caughtFish.profile().id());
+        assertEquals(1.25, caughtFish.weightKg(), 0.0001);
+        assertEquals(6, caughtFish.sellPrice());
+    }
+
+    @Test
+    void malformedCatchNamesCannotBeSold() {
+        assertTrue(FishCatalog.parseCatchName("Test Fish — 999 kg").isEmpty());
+        assertTrue(FishCatalog.parseCatchName("Test Fish — unknown kg").isEmpty());
+    }
+
+    @Test
     void invalidFishProfileIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new FishProfile(
                 "bad_id", "Bad Fish", "fish.castaway_fishing.bad_fish",
-                FishRarity.COMMON, 2.0, 1.0, 4, 0.5
+                FishRarity.COMMON, FishHabitat.ANY, false, 2.0, 1.0, 4, 0.5
         ));
     }
 }
