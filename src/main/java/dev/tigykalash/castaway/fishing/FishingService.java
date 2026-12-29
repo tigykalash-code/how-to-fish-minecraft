@@ -162,7 +162,6 @@ public final class FishingService {
                 .map(profile -> profile.displayName() + " (" + profile.rarity().name().toLowerCase(java.util.Locale.ROOT) + ")")
                 .collect(java.util.stream.Collectors.joining(", "));
 
-        Optional<BlockPos> target = aimedWaterBlock(player);
         String spotLabel = target.map(pos -> FishingSpot.detect(player, pos).displayName())
                 .map(name -> " Точка: " + name + ".")
                 .orElse("");
