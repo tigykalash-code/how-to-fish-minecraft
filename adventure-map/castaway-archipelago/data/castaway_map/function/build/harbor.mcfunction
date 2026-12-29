@@ -1,4 +1,4 @@
-# Main island: the safe starting harbour.
+# Main island: safe starting harbour, supply market and contract board.
 fill ~-13 ~-6 ~-13 ~13 ~-6 ~13 minecraft:stone
 fill ~-14 ~-5 ~-14 ~14 ~-5 ~14 minecraft:stone
 fill ~-12 ~-4 ~-12 ~12 ~-4 ~12 minecraft:dirt
@@ -28,3 +28,24 @@ setblock ~18 ~0 ~0 minecraft:chest
 setblock ~23 ~0 ~0 minecraft:lantern
 setblock ~7 ~-1 ~-4 minecraft:campfire
 setblock ~-10 ~-1 ~5 minecraft:hay_block
+
+# Covered supply stall. Workstations and storage are interactive vanilla blocks.
+fill ~2 ~0 ~-8 ~8 ~0 ~-2 minecraft:spruce_planks
+fill ~2 ~1 ~-8 ~2 ~3 ~-8 minecraft:spruce_log
+fill ~8 ~1 ~-8 ~8 ~3 ~-8 minecraft:spruce_log
+fill ~2 ~1 ~-2 ~2 ~3 ~-2 minecraft:spruce_log
+fill ~8 ~1 ~-2 ~8 ~3 ~-2 minecraft:spruce_log
+fill ~1 ~4 ~-9 ~9 ~4 ~-1 minecraft:spruce_planks
+setblock ~4 ~1 ~-6 minecraft:barrel
+setblock ~6 ~1 ~-6 minecraft:smoker
+setblock ~7 ~1 ~-4 minecraft:lectern
+setblock ~2 ~4 ~-8 minecraft:lantern
+setblock ~8 ~4 ~-2 minecraft:lantern
+
+# Contract board landmark beside the central path.
+fill ~-9 ~0 ~7 ~-3 ~0 ~7 minecraft:dark_oak_planks
+fill ~-9 ~1 ~7 ~-9 ~3 ~7 minecraft:dark_oak_fence
+fill ~-3 ~1 ~7 ~-3 ~3 ~7 minecraft:dark_oak_fence
+fill ~-8 ~3 ~7 ~-4 ~3 ~7 minecraft:dark_oak_fence
+setblock ~-7 ~1 ~7 minecraft:lectern
+setblock ~-5 ~1 ~7 minecraft:bell
