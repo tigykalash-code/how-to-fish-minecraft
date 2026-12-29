@@ -95,6 +95,27 @@ public final class FishingService {
                 : "Ты вытащил леску. Забрось удочку ещё раз, чтобы начать новую рыбалку.";
     }
 
+    /**
+     * Receives the key state from the client. The server validates the held rod
+     * and owns every change to the fishing session.
+     */
+    public static void updateControls(ServerPlayer player, boolean reeling, boolean slack) {
+        UUID playerId = player.getUUID();
+        if (!ACTIVE_SESSIONS.containsKey(playerId)) {
+            return;
+        }
+
+        boolean holdingRod = player.getMainHandItem().is(Items.FISHING_ROD)
+                || player.getOffhandItem().is(Items.FISHING_ROD);
+        if (!holdingRod) {
+            CONTROLS.put(playerId, NO_INPUT);
+            return;
+        }
+
+        // Slack has priority if both controls are pressed.
+        CONTROLS.put(playerId, new FishingControls(reeling && !slack, slack));
+    }
+
     public static String status(ServerPlayer player) {
         FishingSession session = ACTIVE_SESSIONS.get(player.getUUID());
         return session == null
