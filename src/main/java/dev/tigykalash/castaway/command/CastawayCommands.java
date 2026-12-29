@@ -6,6 +6,7 @@ import dev.tigykalash.castaway.fishing.FishingService;
 import dev.tigykalash.castaway.progress.FishingProgressService;
 import dev.tigykalash.castaway.progress.UpgradeKind;
 import dev.tigykalash.castaway.quest.QuestService;
+import dev.tigykalash.castaway.quest.IslandDiscoveryService;
 import dev.tigykalash.castaway.shop.FishingShopService;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -120,7 +121,9 @@ public final class CastawayCommands {
                                         case "mangrove" -> "Mangrove Delta (66, -45): мангровая протока на лаймовом маршруте. Здесь можно искать речные и прибрежные виды.";
                                         default -> "Неизвестный остров. Используй: harbour, riverwood, coral, deepwatch, lighthouse, wreck, mangrove.";
                                     };
-                                    return execute(context.getSource(), details);
+                                    String discovery = IslandDiscoveryService.discover(
+                                            context.getSource().getPlayerOrException(), id);
+                                    return execute(context.getSource(), details + "\\n" + discovery);
                                 }))
                         )
                         .then(Commands.literal("map").executes(context ->
