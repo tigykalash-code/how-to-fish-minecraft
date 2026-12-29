@@ -107,6 +107,24 @@ public final class CastawayCommands {
                         .then(Commands.literal("quests").executes(context ->
                                 execute(context.getSource(), QuestService.list(context.getSource().getPlayerOrException()))
                         ))
+                        .then(Commands.literal("map").executes(context ->
+                                execute(context.getSource(),
+                                        "Castaway Archipelago — морские маршруты от гавани (X/Z):\\n"
+                                                + "Harbour Island: 0, 0 — старт и торговец.\\n"
+                                                + "Riverwood: -38, 8 — зелёные буи, берёзовая роща.\\n"
+                                                + "Coral Shelf: 38, 8 — голубые буи, коралловая отмель.\\n"
+                                                + "Deepwatch: 0, 42 — синие буи, глубоководная башня.\\n"
+                                                + "Lighthouse Isle: 0, -70 — красные буи, маяк.\\n"
+                                                + "Shipwreck Cove: -66, -45 — фиолетовые буи, затонувший корабль.\\n"
+                                                + "Mangrove Delta: 66, -45 — лаймовые буи, мангры.\\n"
+                                                + "Координаты указаны относительно гавани. Возьми лодку на причале и следуй за буями."
+                                )
+                        ))
+                        .then(Commands.literal("routes").executes(context ->
+                                execute(context.getSource(),
+                                        "Морские маршруты: /castaway map. Лодки стоят у каждого из семи причалов; цветные буи ведут от гавани к островам."
+                                )
+                        ))
                         .then(Commands.literal("quest")
                                 .then(Commands.literal("claim")
                                         .then(Commands.argument("id", StringArgumentType.word()).executes(context ->

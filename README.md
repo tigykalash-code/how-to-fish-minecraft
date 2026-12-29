@@ -26,52 +26,45 @@ Cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric, i
 - Measured catch weights and weight-based sale prices.
 - Different temporary vanilla fish item appearances.
 - /castaway fish pool lists species available in the current location and time.
-- Aim at a water surface and use /castaway fish spot to identify the hotspot. River shallows, river pools, coral shelves, open ocean, deep trenches, lake edges and quiet pools favor different fish species. Hotspots shift selection odds and bite timing, but do not completely block other fish in the valid biome pool.
-- Weather and time affect fishing conditions at the targeted water block: rain speeds up bites and favors a few active species, thunderstorms favor strong-water fish, and nighttime/twilight change the odds of selected species. These are probability and timing modifiers, not hard restrictions beyond the existing night-only fish rules. Check /castaway fish spot for the current conditions.
-- Optional bait is held in the offhand and consumed on cast: wheat seeds attract river/general fish, glow berries attract night-only fish, and kelp attracts ocean/deep-ocean fish. Bait shortens bite wait and stacks with the rod upgrade.
-- /castaway shop opens the command-based fishing supply catalog. Buy bait in bundles with /castaway shop buy river_seeds, /castaway shop buy night_berries 2, or /castaway shop buy ocean_kelp. Purchases are checked and charged by the logical server.
+- Aim at a water surface and use /castaway fish spot to identify the hotspot. River shallows, river pools, coral shelves, open ocean, deep trenches, lake edges and quiet pools favor different fish species.
+- Weather and time affect fishing conditions at the targeted water block.
+- Optional bait is held in the offhand and consumed on cast: wheat seeds attract river/general fish, glow berries attract night-only fish, and kelp attracts ocean/deep-ocean fish.
+- /castaway shop opens the command-based fishing supply catalog.
 
 ### Persistent player progression
 Player journal and equipment levels are stored on the player via Fabric's persistent data attachments and are copied on death.
 
 Commands:
-- /castaway journal — lifetime catch count, discovered species, biggest fish, most caught species and lifetime earnings.
-- /castaway upgrades — show equipment levels and next prices.
-- /castaway upgrade rod — buy a rod upgrade (faster bite timer).
-- /castaway upgrade reel — buy a reel upgrade (stronger fish fatigue per pull).
-- /castaway upgrade line — buy a line upgrade (less tension gained from fish surges).
+- /castaway journal — lifetime fishing statistics.
+- /castaway upgrades — equipment levels and next prices.
+- /castaway upgrade rod, /castaway upgrade reel and /castaway upgrade line — permanent upgrade tracks.
 
-Each upgrade has three levels. Purchases cost emeralds, and the effects are applied to the server-side fishing simulation.
+Each upgrade has three levels and costs emeralds.
 
 ### Rod collection and tackle
-Four rod profiles are available. The vanilla fishing rod remains the temporary visual placeholder:
-- starter — balanced starting rod.
-- river — faster bites and a gentler line profile.
-- ocean — slower bites, but better suited to strong pulls.
-- precision — stronger reeling with a more demanding line-tension trade-off.
+Four rod profiles are available: starter, river, ocean and precision. Use /castaway rods, /castaway rod buy <id> and /castaway rod equip <id>.
 
-Use /castaway rods to compare rods, /castaway rod buy <id> to unlock one with emeralds, and /castaway rod equip <id> to switch your active rod. Owned rods and the equipped choice persist across reconnects.
+Reel profiles: quick, control and power. Line profiles: mono, fluoro and braided. Use /castaway reels, /castaway lines, /castaway reel buy <id>, /castaway line buy <id>, /castaway reel equip <id> and /castaway line equip <id>. Ownership and selected gear persist.
 
-### Reel and line collections
-Each player starts with a standard reel and line. Additional options can be unlocked with emeralds:
-- Reels: quick improves reeling speed but raises line load; control is slower but gentler; power is strong and puts the greatest strain on the line.
-- Lines: mono reduces line load with a small reeling penalty; fluoro is a balanced upgrade; braided offers the strongest tension reduction and a slight reeling bonus.
-
-Use /castaway reels and /castaway lines to inspect gear, /castaway reel buy <id> / /castaway line buy <id> to unlock it, and /castaway reel equip <id> / /castaway line equip <id> to equip it. Ownership and selected gear persist. Reels and lines stack with the selected rod and the three permanent upgrade tracks. The existing vanilla item remains a placeholder until custom gear visuals are previewed and approved.
-
-### Expanded archipelago map
-The map generator now creates seven destinations:
-- Harbour Island — starting cabin, physical supply stall, stationary Fisherman Trader with vanilla trading screen, contract-board landmark and main pier.
+### Expanded archipelago and boat routes
+The map generator creates seven destinations:
+- Harbour Island — starting cabin, supply stall, Fisherman Trader and main pier.
 - Riverwood — birch grove in a river biome.
 - Coral Shelf — warm-ocean reef and shallow coral shelf.
 - Deepwatch — deep-ocean watchtower and outpost.
-- Lighthouse Isle — tall lighthouse with an accessible scaffolding core and landing.
+- Lighthouse Isle — tall lighthouse and landing.
 - Shipwreck Cove — broken ship, salvage chest and deep-water fishing zone.
 - Mangrove Delta — mangrove trees, muddy banks, river pools and boardwalk.
 
-In a new Creative world with cheats enabled, run /execute positioned 0 100 0 run function castaway_map:generate. The generator replaces a 173 × 173 block ocean footprint and defines local river, warm-ocean and deep-ocean zones, so use a fresh world. GitHub Actions exports the map pack as a separate ZIP and includes its functions in the mod JAR.
+The generator creates marked routes from the harbour to all six other islands. Every dock receives a usable vanilla boat with a visible name. Color-coded buoys mark each route; follow the color from the harbour to the destination. Boats are ordinary steerable Minecraft boats and work in multiplayer.
 
-The harbour trader sells 8 wheat seeds for 3 emeralds, 4 glow berries for 5 emeralds, and 8 kelp for 3 emeralds. /castaway shop remains available as an alternative. Custom gear trades, additional NPCs, boat handling and a custom merchant screen are not implemented yet. The map is an expanding playable layout, not a finished saved-world archive.
+In a new Creative world with cheats enabled, run:
+
+    /execute positioned 0 100 0 run function castaway_map:generate
+
+The generator replaces a 181 × 181 block ocean footprint and defines local river, warm-ocean and deep-ocean zones, so use a fresh world. GitHub Actions exports the map pack as a separate ZIP and includes its functions in the mod JAR.
+
+Use /castaway map or /castaway routes to see island coordinates and route colors. The harbour trader sells 8 wheat seeds for 3 emeralds, 4 glow berries for 5 emeralds, and 8 kelp for 3 emeralds. /castaway shop remains available as an alternative. The map is an expanding playable layout, not a finished saved-world archive.
 
 ### Fisherman contracts
 Three permanent contracts use the saved fishing journal:
@@ -79,19 +72,20 @@ Three permanent contracts use the saved fishing journal:
 - species_collector: discover 5 different species — reward 14 emeralds.
 - heavy_trophy: catch a fish weighing at least 5 kg — reward 20 emeralds.
 
-Use /castaway quests to view progress and /castaway quest claim <id> to collect a completed reward. Each reward can be claimed once; claim records persist across reconnects and world restarts.
+Use /castaway quests and /castaway quest claim <id>. Rewards can be claimed once and persist.
 
 ## Build
+
 Requires JDK 25 and Gradle 9.9.4:
 
     gradle clean test build
 
-GitHub Actions builds and tests each push to main, then uploads the remapped JAR as a workflow artifact.
+GitHub Actions builds and tests each push to main, then uploads the remapped JAR and standalone map pack.
 
 ## Roadmap
-1. Connect trader interactions to custom rod, reel, line and upgrade purchases.
-2. Add functional boat travel and marked sea routes between islands.
-3. Build quest progression into in-world board/NPC interactions.
+1. Add island-specific NPCs and location-based exploration quests.
+2. Expand the contract board into an in-world quest interface.
+3. Add boat upgrades and unlockable fishing routes.
 4. Create preview sheets for fish, equipment, boats, NPCs and island environment assets.
 5. Integrate only models/textures approved by the project owner.
 6. Expand the island campaign and produce a downloadable saved-world package.
