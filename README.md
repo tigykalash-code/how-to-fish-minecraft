@@ -39,11 +39,13 @@ Commands:
 
 Each upgrade has three levels. Purchases cost emeralds, and the effects are applied to the server-side fishing simulation.
 
-### Other commands
-- `/castaway fish status`
-- `/castaway fish sell`
-- `/castaway fish cancel`
-- `/castaway fish reel` and `/castaway fish slack` for command-based fallback testing.
+### Fisherman contracts
+Three permanent contracts use the saved fishing journal:
+- `first_catches`: catch 5 fish — reward 8 emeralds.
+- `species_collector`: discover 5 different species — reward 14 emeralds.
+- `heavy_trophy`: catch a fish weighing at least 5 kg — reward 20 emeralds.
+
+Use `/castaway quests` to view progress and `/castaway quest claim <id>` to collect a completed reward. Each reward can be claimed once; claim records persist across reconnects and world restarts.
 
 ## Build
 Requires JDK 25 and Gradle 9.9.4:

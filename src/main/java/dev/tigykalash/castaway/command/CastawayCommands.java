@@ -1,9 +1,11 @@
 package dev.tigykalash.castaway.command;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.tigykalash.castaway.fishing.FishingService;
 import dev.tigykalash.castaway.progress.FishingProgressService;
 import dev.tigykalash.castaway.progress.UpgradeKind;
+import dev.tigykalash.castaway.quest.QuestService;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -45,6 +47,19 @@ public final class CastawayCommands {
                         .then(Commands.literal("upgrades").executes(context ->
                                 execute(context.getSource(), FishingProgressService.upgrades(context.getSource().getPlayerOrException()))
                         ))
+                        .then(Commands.literal("quests").executes(context ->
+                                execute(context.getSource(), QuestService.list(context.getSource().getPlayerOrException()))
+                        ))
+                        .then(Commands.literal("quest")
+                                .then(Commands.literal("claim")
+                                        .then(Commands.argument("id", StringArgumentType.word()).executes(context ->
+                                                execute(context.getSource(), QuestService.claim(
+                                                        context.getSource().getPlayerOrException(),
+                                                        StringArgumentType.getString(context, "id")
+                                                ))
+                                        ))
+                                )
+                        )
                         .then(Commands.literal("upgrade")
                                 .then(Commands.literal("rod").executes(context ->
                                         execute(context.getSource(), FishingProgressService.upgrade(
@@ -65,7 +80,8 @@ public final class CastawayCommands {
                         .executes(context -> {
                             context.getSource().sendSuccess(
                                     () -> Component.literal(
-                                            "Castaway Fishing: /castaway fish pool, status, sell; /castaway journal; /castaway upgrades"
+                                            "Castaway Fishing: /castaway fish pool, status, sell; /castaway journal; "
+                                                    + "/castaway upgrades; /castaway quests"
                                     ),
                                     false
                             );
