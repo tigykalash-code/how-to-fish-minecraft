@@ -49,3 +49,7 @@ fill ~-3 ~1 ~7 ~-3 ~3 ~7 minecraft:dark_oak_fence
 fill ~-8 ~3 ~7 ~-4 ~3 ~7 minecraft:dark_oak_fence
 setblock ~-7 ~1 ~7 minecraft:lectern
 setblock ~-5 ~1 ~7 minecraft:bell
+
+# Re-create the protected harbour merchant on map regeneration.
+kill @e[type=minecraft:villager,tag=castaway_map_trader,distance=..16]
+summon minecraft:villager ~5 ~1 ~-5 {VillagerData:{type:"minecraft:plains",profession:"minecraft:fisherman",level:5},Offers:{Recipes:[{buy:{id:"minecraft:emerald",count:3},sell:{id:"minecraft:wheat_seeds",count:8},maxUses:2147483647,rewardExp:0b,priceMultiplier:0.0f},{buy:{id:"minecraft:emerald",count:5},sell:{id:"minecraft:glow_berries",count:4},maxUses:2147483647,rewardExp:0b,priceMultiplier:0.0f},{buy:{id:"minecraft:emerald",count:3},sell:{id:"minecraft:kelp",count:8},maxUses:2147483647,rewardExp:0b,priceMultiplier:0.0f}]},NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,CustomName:{text:"Harbour Trader",color:"gold"},CustomNameVisible:1b,Tags:["castaway_map_trader"]}

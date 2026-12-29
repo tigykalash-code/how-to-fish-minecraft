@@ -3,7 +3,7 @@
 The expanded island generator lives in castaway-archipelago/. Its functions are packaged into the Fabric mod JAR and exported separately as a data-pack ZIP.
 
 Current layout:
-1. Harbour Island — starting cabin, supply stall, contract-board landmark and main pier.
+1. Harbour Island — starting cabin, supply stall, Fisherman Trader, contract-board landmark and main pier.
 2. Riverwood — river-biome island and birch landing.
 3. Coral Shelf — warm-ocean reef and shallow-water fishing zone.
 4. Deepwatch — deep-ocean outpost and observation pier.
@@ -17,4 +17,4 @@ Generate in a fresh Creative world with cheats enabled:
 
 The generator replaces a 173 × 173 block ocean footprint and edits seven local biome regions around the chosen origin. Do not run it over existing builds.
 
-This is an expanded playable layout, not yet the final hand-decorated world archive. Custom trader NPCs, real boat travel, story routes, cooperative challenges, further islands and a downloadable saved-world package remain in development.
+The harbour merchant uses the vanilla trading screen to sell bait. Custom gear trading, real boat travel, story routes, cooperative challenges, further islands and a downloadable saved-world package remain in development.

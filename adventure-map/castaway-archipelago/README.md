@@ -16,7 +16,7 @@ The origin is X=0, Y=100, Z=0, with the sea surface at Y=99. Change the coordina
 
 | Location | Offset from map origin | Purpose |
 |---|---:|---|
-| Harbour Island | 0, 0 | Starting cabin, supply stall, contract-board landmark and main pier |
+| Harbour Island | 0, 0 | Starting cabin, supply stall, Fisherman Trader, contract-board landmark and main pier |
 | Riverwood | -38, +8 | Birch grove and river fishing |
 | Coral Shelf | +38, +8 | Warm-ocean reef and shallow coral shelf |
 | Deepwatch | 0, +42 | Deep-ocean outpost and observation tower |
@@ -30,7 +30,7 @@ Coordinates are X/Z offsets from the command origin. The islands are surrounded 
 
 River, warm-ocean and deep-ocean biome zones are assigned around the relevant islands. Use /castaway fish spot while aiming at water to inspect the active hotspot and conditions.
 
-The functional supply catalog remains /castaway shop, and contracts remain /castaway quests. The harbour stall and board are currently physical landmarks made from vanilla blocks; they do not yet host custom trader NPCs or a graphical shop screen.
+The harbour now has a stationary Fisherman Trader with a vanilla trading screen. It sells 8 wheat seeds for 3 emeralds, 4 glow berries for 5 emeralds, and 8 kelp for 3 emeralds. The command catalog /castaway shop remains available as an alternative. Custom gear trading, a custom merchant interface and additional island NPCs are still planned.
 
 ## Package format
 

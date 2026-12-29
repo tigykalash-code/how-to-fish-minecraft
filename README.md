@@ -61,7 +61,7 @@ Use /castaway reels and /castaway lines to inspect gear, /castaway reel buy <id>
 
 ### Expanded archipelago map
 The map generator now creates seven destinations:
-- Harbour Island — starting cabin, physical supply stall landmark, contract-board landmark and main pier.
+- Harbour Island — starting cabin, physical supply stall, stationary Fisherman Trader with vanilla trading screen, contract-board landmark and main pier.
 - Riverwood — birch grove in a river biome.
 - Coral Shelf — warm-ocean reef and shallow coral shelf.
 - Deepwatch — deep-ocean watchtower and outpost.
@@ -71,7 +71,7 @@ The map generator now creates seven destinations:
 
 In a new Creative world with cheats enabled, run /execute positioned 0 100 0 run function castaway_map:generate. The generator replaces a 173 × 173 block ocean footprint and defines local river, warm-ocean and deep-ocean zones, so use a fresh world. GitHub Actions exports the map pack as a separate ZIP and includes its functions in the mod JAR.
 
-The supply stall and contract board are currently made from vanilla blocks; custom trader NPCs, real boat handling and a graphical shop are not implemented yet. The map is an expanding playable layout, not a finished saved-world archive.
+The harbour trader sells 8 wheat seeds for 3 emeralds, 4 glow berries for 5 emeralds, and 8 kelp for 3 emeralds. /castaway shop remains available as an alternative. Custom gear trades, additional NPCs, boat handling and a custom merchant screen are not implemented yet. The map is an expanding playable layout, not a finished saved-world archive.
 
 ### Fisherman contracts
 Three permanent contracts use the saved fishing journal:
@@ -89,7 +89,7 @@ Requires JDK 25 and Gradle 9.9.4:
 GitHub Actions builds and tests each push to main, then uploads the remapped JAR as a workflow artifact.
 
 ## Roadmap
-1. Implement physical trader NPCs and connect them to the existing shop backend.
+1. Connect trader interactions to custom rod, reel, line and upgrade purchases.
 2. Add functional boat travel and marked sea routes between islands.
 3. Build quest progression into in-world board/NPC interactions.
 4. Create preview sheets for fish, equipment, boats, NPCs and island environment assets.
