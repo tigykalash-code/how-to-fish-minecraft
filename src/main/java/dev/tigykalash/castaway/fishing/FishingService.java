@@ -1,5 +1,6 @@
 package dev.tigykalash.castaway.fishing;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
@@ -37,7 +38,7 @@ public final class FishingService {
      * Checks the actual fluid surface in the player's line of sight.
      * Both client and server use this check before allowing a rod cast.
      */
-    public static boolean isAimingAtWater(Player player) {
+    public static Optional<BlockPos> aimedWaterBlock(Player player) {
         Vec3 start = player.getEyePosition();
         Vec3 end = start.add(player.getViewVector(1.0F).scale(32.0));
         BlockHitResult hit = player.level().clip(new ClipContext(
@@ -48,8 +49,23 @@ public final class FishingService {
                 player
         ));
 
-        return hit.getType() == HitResult.Type.BLOCK
-                && player.level().getFluidState(hit.getBlockPos()).is(FluidTags.WATER);
+        if (hit.getType() == HitResult.Type.BLOCK
+                && player.level().getFluidState(hit.getBlockPos()).is(FluidTags.WATER)) {
+            return Optional.of(hit.getBlockPos());
+        }
+        return Optional.empty();
+    }
+
+    public static boolean isAimingAtWater(Player player) {
+        return aimedWaterBlock(player).isPresent();
+    }
+
+    public static String spot(ServerPlayer player) {
+        Optional<BlockPos> target = aimedWaterBlock(player);
+        if (target.isEmpty()) return "Наведи прицел на воду, чтобы определить рыболовную точку.";
+        FishingSpot spot = FishingSpot.detect(player, target.get());
+        return "Точка: " + spot.displayName() + ". " + spot.description()
+                + " Предпочтительные виды: " + spot.preferredSpecies() + ".";
     }
 
     public static boolean hasActiveSession(ServerPlayer player) {
@@ -70,8 +86,10 @@ public final class FishingService {
 
         ItemStack baitStack = player.getOffhandItem();
         BaitKind bait = BaitKind.from(baitStack.getItem()).orElse(BaitKind.NONE);
+        BlockPos waterPos = aimedWaterBlock(player).orElse(player.blockPosition());
+        FishingSpot spot = FishingSpot.detect(player, waterPos);
         Optional<FishProfile> selectedFish = FishCatalog.selectFor(
-                player, LAST_CAUGHT_FISH.get(playerId), bait
+                player, LAST_CAUGHT_FISH.get(playerId), bait, spot
         );
         if (selectedFish.isEmpty()) {
             return "В этом водоёме сейчас не находится подходящей рыбы.";
@@ -81,12 +99,14 @@ public final class FishingService {
         FishingProgress progress = FishingProgressService.get(player);
         int rawBiteDelay = ThreadLocalRandom.current().nextInt(100, 181);
         int biteDelay = Math.max(35, (int) Math.round(rawBiteDelay * Math.pow(0.88, progress.rodLevel())
-                * bait.biteDelayMultiplier() * progress.equippedRod().biteDelayMultiplier()));
+                * bait.biteDelayMultiplier() * progress.equippedRod().biteDelayMultiplier()
+                * spot.biteDelayMultiplier()));
         if (bait != BaitKind.NONE) baitStack.shrink(1);
         ACTIVE_SESSIONS.put(playerId, new FishingSession(fish, biteDelay));
         CONTROLS.put(playerId, NO_INPUT);
 
-        return "Заброс! Поплавок должен появиться на воде. Жди поклёвки.";
+        return "Заброс в точке «" + spot.displayName()
+                + "»! Поплавок должен появиться на воде. Жди поклёвки.";
     }
 
     /**
@@ -140,7 +160,11 @@ public final class FishingService {
                 .map(profile -> profile.displayName() + " (" + profile.rarity().name().toLowerCase(java.util.Locale.ROOT) + ")")
                 .collect(java.util.stream.Collectors.joining(", "));
 
-        return "В этом месте доступно видов: " + available.size() + " — " + names;
+        Optional<BlockPos> target = aimedWaterBlock(player);
+        String spotLabel = target.map(pos -> FishingSpot.detect(player, pos).displayName())
+                .map(name -> " Точка: " + name + ".")
+                .orElse("");
+        return "В этом месте доступно видов: " + available.size() + " — " + names + spotLabel;
     }
 
     public static String reel(ServerPlayer player) {

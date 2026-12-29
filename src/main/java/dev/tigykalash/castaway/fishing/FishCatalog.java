@@ -177,6 +177,11 @@ public final class FishCatalog {
     }
 
     public static Optional<FishProfile> selectFor(ServerPlayer player, String avoidFishId, BaitKind bait) {
+        return selectFor(player, avoidFishId, bait, FishingSpot.detect(player, player.blockPosition()));
+    }
+
+    public static Optional<FishProfile> selectFor(ServerPlayer player, String avoidFishId,
+                                                   BaitKind bait, FishingSpot spot) {
         List<FishProfile> available = availableFor(player);
         if (bait != BaitKind.NONE) {
             List<FishProfile> attracted = available.stream().filter(bait::attracts).toList();
@@ -195,11 +200,13 @@ public final class FishCatalog {
             return Optional.empty();
         }
 
-        int totalWeight = available.stream().mapToInt(FishCatalog::rarityWeight).sum();
+        int totalWeight = available.stream()
+                .mapToInt(profile -> rarityWeight(profile) * spot.weightMultiplier(profile))
+                .sum();
         int roll = ThreadLocalRandom.current().nextInt(totalWeight);
 
         for (FishProfile profile : available) {
-            roll -= rarityWeight(profile);
+            roll -= rarityWeight(profile) * spot.weightMultiplier(profile);
             if (roll < 0) {
                 return Optional.of(profile);
             }

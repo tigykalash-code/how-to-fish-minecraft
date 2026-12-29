@@ -118,6 +118,30 @@ class FishingSessionTest {
     }
 
     @Test
+    void hotspotDetectionUsesBiomeAndWaterDepth() {
+        assertEquals(FishingSpot.RIVER_SHALLOWS, FishingSpot.detect(true, false, false, 2));
+        assertEquals(FishingSpot.RIVER_POOL, FishingSpot.detect(true, false, false, 6));
+        assertEquals(FishingSpot.CORAL_SHELF, FishingSpot.detect(false, true, false, 4));
+        assertEquals(FishingSpot.OPEN_OCEAN, FishingSpot.detect(false, true, false, 6));
+        assertEquals(FishingSpot.DEEP_TRENCH, FishingSpot.detect(false, true, true, 3));
+        assertEquals(FishingSpot.LAKE_EDGE, FishingSpot.detect(false, false, false, 1));
+        assertEquals(FishingSpot.QUIET_POOL, FishingSpot.detect(false, false, false, 5));
+    }
+
+    @Test
+    void hotspotFavorsItsSignatureSpeciesWithoutExcludingOtherFish() {
+        FishProfile darter = FishCatalog.find("sunny_darter").orElseThrow();
+        FishProfile pike = FishCatalog.find("reed_pike").orElseThrow();
+        assertEquals(3, FishingSpot.RIVER_SHALLOWS.weightMultiplier(darter));
+        assertEquals(1, FishingSpot.RIVER_SHALLOWS.weightMultiplier(pike));
+    }
+
+    @Test
+    void invalidWaterDepthIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> FishingSpot.detect(false, true, false, -1));
+    }
+
+    @Test
     void nightOnlyFishAreNotAvailableDuringTheDay() {
         var daytime = FishCatalog.availableFor(false, true, true, false);
         assertTrue(daytime.stream().noneMatch(FishProfile::nightOnly));

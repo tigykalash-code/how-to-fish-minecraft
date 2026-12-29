@@ -26,6 +26,7 @@ Cooperative fishing-and-island adventure mod for Minecraft Java 26.3 + Fabric, i
 - Measured catch weights and weight-based sale prices.
 - Different temporary vanilla fish item appearances.
 - `/castaway fish pool` lists species available in the current location and time.
+- Aim at a water surface and use `/castaway fish spot` to identify the hotspot. River shallows, river pools, coral shelves, open ocean, deep trenches, lake edges and quiet pools favor different fish species. Hotspots shift selection odds and bite timing, but do not completely block other fish in the valid biome pool.
 - Optional bait is held in the offhand and consumed on cast: wheat seeds attract river/general fish, glow berries attract night-only fish, and kelp attracts ocean/deep-ocean fish. Bait shortens bite wait and stacks with the rod upgrade.
 
 ### Persistent player progression
@@ -74,7 +75,7 @@ gradle clean test build
 GitHub Actions builds and tests each push to `main`, then uploads the remapped JAR as a workflow artifact.
 
 ## Roadmap
-1. Add fishing hotspots, tackle progression milestones and specialist unlock conditions.
+1. Expand hotspots with special environmental events, fishing records and location-based contracts.
 2. Create preview sheets for all fish, equipment, boats, NPCs and island environment assets.
 3. Integrate only models/textures approved by the project owner.
 4. Add real traders, boat handling, island routes and cooperative challenges.

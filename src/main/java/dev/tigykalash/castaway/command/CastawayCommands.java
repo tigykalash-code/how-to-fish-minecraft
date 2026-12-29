@@ -28,6 +28,9 @@ public final class CastawayCommands {
                                 .then(Commands.literal("pool").executes(context ->
                                         execute(context.getSource(), FishingService.pool(context.getSource().getPlayerOrException()))
                                 ))
+                                .then(Commands.literal("spot").executes(context ->
+                                        execute(context.getSource(), FishingService.spot(context.getSource().getPlayerOrException()))
+                                ))
                                 .then(Commands.literal("reel").executes(context ->
                                         execute(context.getSource(), FishingService.reel(context.getSource().getPlayerOrException()))
                                 ))
