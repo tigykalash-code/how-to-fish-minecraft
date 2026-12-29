@@ -116,7 +116,9 @@ public record FishingProgress(
                 totalEarnings + amount,
                 rodLevel,
                 reelLevel,
-                lineLevel
+                lineLevel,
+                ownedRodIds,
+                equippedRodId
         );
     }
 

@@ -63,6 +63,7 @@ public final class FishingProgressService {
                 + String.format(java.util.Locale.ROOT, "%.2f кг", progress.heaviestCatchKg()) + "\n"
                 + "Чаще всего ловил: " + mostCaught + "\n"
                 + "Всего заработано: " + progress.totalEarnings() + " изумрудов\n"
+                + "Установленная удочка: " + progress.equippedRod().displayName() + "\n"
                 + upgrades;
     }
 

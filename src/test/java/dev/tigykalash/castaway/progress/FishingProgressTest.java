@@ -45,6 +45,14 @@ class FishingProgressTest {
     }
 
     @Test
+    void earningsAndCatchUpdatesKeepRodLoadout() {
+        FishingProgress progress = FishingProgress.empty().unlockRod(RodType.RIVER).equipRod(RodType.RIVER)
+                .addEarnings(10).recordCatch(fish("river_fish", "River Fish"), 1.0);
+        assertEquals(RodType.RIVER, progress.equippedRod());
+        assertEquals(Set.of(RodType.STARTER.id(), RodType.RIVER.id()), progress.ownedRodIds());
+    }
+
+    @Test
     void upgradesIncreaseOnlyTheirOwnLevel() {
         FishingProgress progress = FishingProgress.empty()
                 .withUpgrade(UpgradeKind.ROD)
