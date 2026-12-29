@@ -192,6 +192,14 @@ public final class FishCatalog {
     public static Optional<FishProfile> selectFor(ServerPlayer player, String avoidFishId,
                                                    BaitKind bait, FishingSpot spot,
                                                    net.minecraft.core.BlockPos waterPos) {
+        return selectFor(player, avoidFishId, bait, spot,
+                FishingConditions.detect(player, waterPos), waterPos);
+    }
+
+    public static Optional<FishProfile> selectFor(ServerPlayer player, String avoidFishId,
+                                                   BaitKind bait, FishingSpot spot,
+                                                   FishingConditions conditions,
+                                                   net.minecraft.core.BlockPos waterPos) {
         List<FishProfile> available = availableFor(player, waterPos);
         if (bait != BaitKind.NONE) {
             List<FishProfile> attracted = available.stream().filter(bait::attracts).toList();
@@ -211,12 +219,14 @@ public final class FishCatalog {
         }
 
         int totalWeight = available.stream()
-                .mapToInt(profile -> rarityWeight(profile) * spot.weightMultiplier(profile))
+                .mapToInt(profile -> rarityWeight(profile) * spot.weightMultiplier(profile)
+                        * conditions.weightMultiplier(profile))
                 .sum();
         int roll = ThreadLocalRandom.current().nextInt(totalWeight);
 
         for (FishProfile profile : available) {
-            roll -= rarityWeight(profile) * spot.weightMultiplier(profile);
+            roll -= rarityWeight(profile) * spot.weightMultiplier(profile)
+                    * conditions.weightMultiplier(profile);
             if (roll < 0) {
                 return Optional.of(profile);
             }

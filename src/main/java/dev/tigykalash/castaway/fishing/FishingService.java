@@ -64,8 +64,10 @@ public final class FishingService {
         Optional<BlockPos> target = aimedWaterBlock(player);
         if (target.isEmpty()) return "Наведи прицел на воду, чтобы определить рыболовную точку.";
         FishingSpot spot = FishingSpot.detect(player, target.get());
+        FishingConditions conditions = FishingConditions.detect(player, target.get());
         return "Точка: " + spot.displayName() + ". " + spot.description()
-                + " Предпочтительные виды: " + spot.preferredSpecies() + ".";
+                + " Предпочтительные виды: " + spot.preferredSpecies() + ". "
+                + conditions.description();
     }
 
     public static boolean hasActiveSession(ServerPlayer player) {
@@ -88,8 +90,9 @@ public final class FishingService {
         BaitKind bait = BaitKind.from(baitStack.getItem()).orElse(BaitKind.NONE);
         BlockPos waterPos = aimedWaterBlock(player).orElse(player.blockPosition());
         FishingSpot spot = FishingSpot.detect(player, waterPos);
+        FishingConditions conditions = FishingConditions.detect(player, waterPos);
         Optional<FishProfile> selectedFish = FishCatalog.selectFor(
-                player, LAST_CAUGHT_FISH.get(playerId), bait, spot, waterPos
+                player, LAST_CAUGHT_FISH.get(playerId), bait, spot, conditions, waterPos
         );
         if (selectedFish.isEmpty()) {
             return "В этом водоёме сейчас не находится подходящей рыбы.";
@@ -100,13 +103,13 @@ public final class FishingService {
         int rawBiteDelay = ThreadLocalRandom.current().nextInt(100, 181);
         int biteDelay = Math.max(35, (int) Math.round(rawBiteDelay * Math.pow(0.88, progress.rodLevel())
                 * bait.biteDelayMultiplier() * progress.equippedRod().biteDelayMultiplier()
-                * spot.biteDelayMultiplier()));
+                * spot.biteDelayMultiplier() * conditions.biteDelayMultiplier()));
         if (bait != BaitKind.NONE) baitStack.shrink(1);
         ACTIVE_SESSIONS.put(playerId, new FishingSession(fish, biteDelay));
         CONTROLS.put(playerId, NO_INPUT);
 
-        return "Заброс в точке «" + spot.displayName()
-                + "»! Поплавок должен появиться на воде. Жди поклёвки.";
+        return "Заброс в точке «" + spot.displayName() + "». "
+                + conditions.description() + " Жди поклёвки.";
     }
 
     /**
@@ -162,9 +165,8 @@ public final class FishingService {
                 .map(profile -> profile.displayName() + " (" + profile.rarity().name().toLowerCase(java.util.Locale.ROOT) + ")")
                 .collect(java.util.stream.Collectors.joining(", "));
 
-        String spotLabel = target.map(pos -> FishingSpot.detect(player, pos).displayName())
-                .map(name -> " Точка: " + name + ".")
-                .orElse("");
+        String spotLabel = target.map(pos -> " Точка: " + FishingSpot.detect(player, pos).displayName()
+                + ". " + FishingConditions.detect(player, pos).description()).orElse("");
         return "В этом месте доступно видов: " + available.size() + " — " + names + spotLabel;
     }
 

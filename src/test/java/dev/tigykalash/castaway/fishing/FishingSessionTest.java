@@ -142,6 +142,46 @@ class FishingSessionTest {
     }
 
     @Test
+    void rainAndThunderProduceDistinctFishingConditions() {
+        FishingConditions clear = FishingConditions.from(false, false, 6_000);
+        FishingConditions rain = FishingConditions.from(true, false, 6_000);
+        FishingConditions thunder = FishingConditions.from(true, true, 6_000);
+
+        assertEquals(FishingConditions.Weather.CLEAR, clear.weather());
+        assertEquals(FishingConditions.Weather.RAIN, rain.weather());
+        assertEquals(FishingConditions.Weather.THUNDER, thunder.weather());
+        assertTrue(rain.biteDelayMultiplier() < clear.biteDelayMultiplier());
+    }
+
+    @Test
+    void nightAndTwilightAreDetectedAtExpectedTimes() {
+        assertEquals(FishingConditions.TimePeriod.DAY, FishingConditions.from(false, false, 6_000).timePeriod());
+        assertEquals(FishingConditions.TimePeriod.TWILIGHT, FishingConditions.from(false, false, 12_500).timePeriod());
+        assertEquals(FishingConditions.TimePeriod.NIGHT, FishingConditions.from(false, false, 20_000).timePeriod());
+        assertEquals(FishingConditions.TimePeriod.TWILIGHT, FishingConditions.from(false, false, 23_500).timePeriod());
+    }
+
+    @Test
+    void weatherAndTimeFavorSignatureFishWithoutRemovingOtherSpecies() {
+        FishProfile roach = FishCatalog.find("silver_roach").orElseThrow();
+        FishProfile tuna = FishCatalog.find("sunscale_tuna").orElseThrow();
+        FishProfile moonfin = FishCatalog.find("moonfin").orElseThrow();
+        FishingConditions rain = FishingConditions.from(true, false, 6_000);
+        FishingConditions storm = FishingConditions.from(true, true, 6_000);
+        FishingConditions night = FishingConditions.from(false, false, 20_000);
+
+        assertEquals(2, rain.weightMultiplier(roach));
+        assertEquals(1, rain.weightMultiplier(tuna));
+        assertEquals(2, storm.weightMultiplier(tuna));
+        assertEquals(2, night.weightMultiplier(moonfin));
+    }
+
+    @Test
+    void invalidTimeOfDayIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> FishingConditions.from(false, false, 24_000));
+    }
+
+    @Test
     void nightOnlyFishAreNotAvailableDuringTheDay() {
         var daytime = FishCatalog.availableFor(false, true, true, false);
         assertTrue(daytime.stream().noneMatch(FishProfile::nightOnly));
