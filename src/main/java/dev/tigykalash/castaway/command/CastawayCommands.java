@@ -107,6 +107,22 @@ public final class CastawayCommands {
                         .then(Commands.literal("quests").executes(context ->
                                 execute(context.getSource(), QuestService.list(context.getSource().getPlayerOrException()))
                         ))
+                        .then(Commands.literal("island")
+                                .then(Commands.argument("id", StringArgumentType.word()).executes(context -> {
+                                    String id = StringArgumentType.getString(context, "id");
+                                    String details = switch (id) {
+                                        case "harbour" -> "Harbour Island (0, 0): стартовая гавань, торговец, лавка и доска контрактов. Рыбалка: спокойная прибрежная вода.";
+                                        case "riverwood" -> "Riverwood (-38, 8): берёзовая роща и речная заводь. Ищи речные виды рыб; зелёные буи ведут обратно к гавани.";
+                                        case "coral" -> "Coral Shelf (38, 8): тёплая коралловая отмель. Здесь чаще встречаются морские виды; следуй голубым буям.";
+                                        case "deepwatch" -> "Deepwatch (0, 42): глубоководная башня у синего маршрута. Подходит для поиска редких глубоководных рыб.";
+                                        case "lighthouse" -> "Lighthouse Isle (0, -70): остров маяка на красном маршруте. Хороший ориентир для дальнего плавания.";
+                                        case "wreck" -> "Shipwreck Cove (-66, -45): бухта с затонувшим кораблём и фиолетовым маршрутом. Исследуй воду вокруг обломков.";
+                                        case "mangrove" -> "Mangrove Delta (66, -45): мангровая протока на лаймовом маршруте. Здесь можно искать речные и прибрежные виды.";
+                                        default -> "Неизвестный остров. Используй: harbour, riverwood, coral, deepwatch, lighthouse, wreck, mangrove.";
+                                    };
+                                    return execute(context.getSource(), details);
+                                }))
+                        )
                         .then(Commands.literal("map").executes(context ->
                                 execute(context.getSource(),
                                         "Castaway Archipelago — морские маршруты от гавани (X/Z):\n"
