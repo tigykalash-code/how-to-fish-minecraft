@@ -19,9 +19,9 @@ setblock ~0 ~5 ~-3 minecraft:glass_pane
 setblock ~0 ~5 ~3 minecraft:glass_pane
 setblock ~-3 ~5 ~0 minecraft:glass_pane
 setblock ~3 ~5 ~0 minecraft:glass_pane
+fill ~-5 ~10 ~-5 ~5 ~10 ~5 minecraft:stone_brick_slab
 setblock ~0 ~10 ~0 minecraft:air
 setblock ~0 ~11 ~0 minecraft:sea_lantern
-fill ~-5 ~10 ~-5 ~5 ~10 ~5 minecraft:stone_brick_slab
 setblock ~-5 ~10 ~-5 minecraft:lantern
 setblock ~5 ~10 ~5 minecraft:lantern
 

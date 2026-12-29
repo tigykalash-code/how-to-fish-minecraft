@@ -1,32 +1,37 @@
 # Castaway Archipelago — Minecraft Java 26.3
 
-Starter island-map generator for the Castaway Fishing Fabric mod. The same functions are packaged into the mod JAR and exported separately as a data-pack ZIP.
+Expanded island-map generator for the Castaway Fishing Fabric mod. The same functions are packaged into the mod JAR and exported separately as a data-pack ZIP.
 
 ## Generate the map
 
-1. Create a **new Creative world** with cheats enabled. The generator overwrites a 145 × 145 block ocean area and changes biomes in four local zones, so do not run it in a world containing builds you want to keep.
+1. Create a **new Creative world** with cheats enabled. The generator replaces a 173 × 173 block ocean footprint and edits seven biome zones. Do not run it over a world with builds you want to keep.
 2. Install Castaway Fishing 26.3, or install this data pack in a compatible world.
-3. Use this command from chat:
+3. Run this command from chat:
 
-```mcfunction
-/execute positioned 0 100 0 run function castaway_map:generate
-```
+    /execute positioned 0 100 0 run function castaway_map:generate
 
-The map is centred around X=0, Z=0 with sea level Y=99. Change the coordinates to choose another origin.
+The origin is X=0, Y=100, Z=0, with the sea surface at Y=99. Change the coordinates in the command to move the map.
 
-## Included locations
+## Seven destinations
 
-- **Harbour Island** — safe starting area, cabin, storage and main pier.
-- **Riverwood** — birch island inside a river biome, with a small landing.
-- **Coral Shelf** — warm-ocean biome and shallow underwater coral shelf.
-- **Deepwatch** — deep-ocean outpost with a stone watchtower and observation pier.
+| Location | Offset from map origin | Purpose |
+|---|---:|---|
+| Harbour Island | 0, 0 | Starting cabin, supply stall, contract-board landmark and main pier |
+| Riverwood | -38, +8 | Birch grove and river fishing |
+| Coral Shelf | +38, +8 | Warm-ocean reef and shallow coral shelf |
+| Deepwatch | 0, +42 | Deep-ocean outpost and observation tower |
+| Lighthouse Isle | 0, -70 | Tall lighthouse, climbable interior and eastern landing |
+| Shipwreck Cove | -66, -45 | Broken ship, salvage chest and deep-water fishing |
+| Mangrove Delta | +66, -45 | Muddy river island, mangrove trees, pools and boardwalk |
 
-The islands are separated by open water for future boat routes. The fishing system reads the water biome and depth, so the map's river, warm-ocean and deep-ocean zones are intended to work with the fish pool and hotspot commands.
+Coordinates are X/Z offsets from the command origin. The islands are surrounded by open water; the piers are launch points, not a finished boat-travel system.
 
-## Trading and future expansion
+## Fishing and trading
 
-The current shop is available with /castaway shop. Equipment collections remain available through /castaway rods, /castaway reels and /castaway lines. Physical trader NPCs, quest boards, additional islands, boat routes and a graphical shop interface are planned next.
+River, warm-ocean and deep-ocean biome zones are assigned around the relevant islands. Use /castaway fish spot while aiming at water to inspect the active hotspot and conditions.
+
+The functional supply catalog remains /castaway shop, and contracts remain /castaway quests. The harbour stall and board are currently physical landmarks made from vanilla blocks; they do not yet host custom trader NPCs or a graphical shop screen.
 
 ## Package format
 
-This pack targets Java Edition 26.3 data pack format 121.0. It uses the singular function directory required by this version.
+This pack targets Java Edition 26.3 data pack format 121.0 and uses the singular function directory.
